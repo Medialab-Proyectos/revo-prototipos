@@ -2,6 +2,7 @@
 <html lang="es" data-theme="ecopetrol">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analoper · Rama</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
@@ -2212,6 +2213,9 @@ html[data-theme="ecopetrol"] rama-search-input .folder-ic { color: var(--rama-pr
     _aprobarCierreAccion: ['aprobar el cierre de la acción'],
     _enviarRechazo: ['rechazar el cierre de la acción', function () { return !!val('doc-rechazo-motivo'); }],
     _confirmarCambioTipo: ['cambiar el tipo de la acción', function () { return !!val('conf-tipo-razon'); }],
+    /* HU-AO-48 «Aviso por operación» (revisión 2026-12-10): cerrar con justificación y aceptar una acción recibida en AO Integrado */
+    _confirmarCerrarAccion: ['cerrar la acción', function () { return !!val('cerrar-accion-just'); }],
+    _aceptarAccionIntegrado: ['aceptar la acción'],
     _confirmarCancelarSesion: ['cancelar la sesión'],
     trEnviarAAprobacion: ['enviar el acta a aprobación', function () { var a = g('_trAprobadoresSeleccionados'); return !!(a && a.length); }],
     _actaAprobar: ['aprobar el acta'],
@@ -4225,6 +4229,10 @@ header.bar:has(> .pia-btn), .bar:has(> .pia-btn) { gap: 12px; }
       <p style="margin:0">Los cambios que hiciste en el acta se perderán si sales ahora.</p></div></div><div class="confirm-footer"><rama-button><button type="button" class="btn outlined size-large" onclick="closeModal('modalConfirmSalirActa')"><span class="label">Cancelar</span></button></rama-button>
       <rama-button><button type="button" class="btn filled size-large" onclick="_actaSalirSinGuardar()"><span class="label">Salir sin guardar</span></button></rama-button></div></div></div></rama-modal>
 
+<!-- ══ MODAL: Salir de la sesión con cambios sin guardar (HU-AO-11 RN-8, revisión 2026-12-10) ══ -->
+<rama-modal><div class="scrim modal-overlay" id="modalConfirmSalirSesion"><div class="modal confirm size-large" role="alertdialog" aria-modal="true" tabindex="-1" style="width:571px"><div class="close-row"><button type="button" class="close modal-close" data-dialog-close aria-label="Cerrar" onclick="closeModal('modalConfirmSalirSesion')"><rama-icon class="rama-icon" aria-hidden="true" data-icon="close-bold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g id="close"><path id="Vector" d="M14.7154 4.1074C15.0408 3.78197 15.5685 3.78196 15.8939 4.1074C16.2193 4.43283 16.2193 4.96047 15.8939 5.28591L11.1798 10L15.8939 14.714C16.2193 15.0394 16.2193 15.5671 15.8939 15.8925C15.5685 16.2179 15.0408 16.2179 14.7154 15.8925L10.0013 11.1785L5.28734 15.8925C5.28225 15.8976 5.27712 15.9026 5.27193 15.9075C4.94546 16.2178 4.42917 16.2128 4.10882 15.8925C3.86475 15.6484 3.80372 15.2906 3.92577 14.9897C3.96644 14.8893 4.02747 14.7953 4.10882 14.714L8.82283 10L4.10882 5.28595C3.78338 4.96052 3.78338 4.43287 4.10882 4.10744C4.43426 3.782 4.9619 3.782 5.28733 4.10744L10.0013 8.82142L14.7154 4.1074Z" fill="currentColor"/></g></svg></rama-icon></button></div><div class="confirm-body"><h2 class="title">Tienes cambios sin guardar</h2><div class="text"><p style="margin:0">Los cambios que hiciste en la sesión se perderán si sales ahora.</p></div></div><div class="confirm-footer"><rama-button><button type="button" class="btn outlined size-large" onclick="closeModal('modalConfirmSalirSesion')"><span class="label">Cancelar</span></button></rama-button>
+      <rama-button><button type="button" class="btn filled size-large" onclick="_sesionSalirSinGuardar()"><span class="label">Salir sin guardar</span></button></rama-button></div></div></div></rama-modal>
+
 <!-- ══ TOAST ══ -->
 <rama-alert id="toast"><div class="alert success compact" role="status"><span class="featured" aria-hidden="true"><rama-icon class="rama-icon" aria-hidden="true" data-icon="checks"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g id="checks"><path id="Vector" d="M15.3335 4.00002C15.6589 4.32545 15.6589 4.85309 15.3335 5.17853L8.9228 11.5893C8.59733 11.9147 8.06973 11.9147 7.74427 11.5893C7.4188 11.2639 7.4188 10.7362 7.74427 10.4107L14.155 4.00002C14.4805 3.67458 15.0081 3.67458 15.3335 4.00002Z" fill="currentColor"/><path id="Vector_2" d="M11.0002 5.17853C11.3256 4.85309 11.3256 4.32545 11.0002 4.00002C10.6747 3.67458 10.1471 3.67458 9.82167 4.00002L3.99653 9.8252L1.84534 7.7006C1.51788 7.3772 0.990253 7.38053 0.666853 7.70793C0.343447 8.0354 0.346735 8.56307 0.674193 8.88647L3.41461 11.5929C3.74063 11.9149 4.26543 11.9133 4.58944 11.5893L11.0002 5.17853Z" fill="currentColor"/></g></svg></rama-icon></span><div class="text"><div class="desc" id="toast-msg"></div></div><button type="button" class="close" aria-label="Cerrar alerta" onclick="document.getElementById('toast').classList.remove('show')"><rama-icon class="rama-icon" aria-hidden="true" data-icon="close-bold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g id="close"><path id="Vector" d="M14.7154 4.1074C15.0408 3.78197 15.5685 3.78196 15.8939 4.1074C16.2193 4.43283 16.2193 4.96047 15.8939 5.28591L11.1798 10L15.8939 14.714C16.2193 15.0394 16.2193 15.5671 15.8939 15.8925C15.5685 16.2179 15.0408 16.2179 14.7154 15.8925L10.0013 11.1785L5.28734 15.8925C5.28225 15.8976 5.27712 15.9026 5.27193 15.9075C4.94546 16.2178 4.42917 16.2128 4.10882 15.8925C3.86475 15.6484 3.80372 15.2906 3.92577 14.9897C3.96644 14.8893 4.02747 14.7953 4.10882 14.714L8.82283 10L4.10882 5.28595C3.78338 4.96052 3.78338 4.43287 4.10882 4.10744C4.43426 3.782 4.9619 3.782 5.28733 4.10744L10.0013 8.82142L14.7154 4.1074Z" fill="currentColor"/></g></svg></rama-icon></button></div></rama-alert>
 
@@ -4594,7 +4602,7 @@ function _buildProgresoHtml() {
   var pctGeneral = totalDesv ? Math.round((totalCon / totalDesv) * 100) : 0;
 
   var html = '<div style="margin-bottom:16px">';
-  html += '<div style="color:#161616;font-weight:700;padding:4px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;border-bottom:2px solid #5b8f27">Avance general de la sesión</div>';
+  html += '<div style="color:#161616;font-weight:700;padding:4px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;border-bottom:2px solid #5b8f27">AVANCE GENERAL DE LA SESIÓN</div>';
   html += '<div style="display:flex;gap:14px;align-items:center;border:1px solid #c6c6c6;padding:12px;margin-bottom:10px;background:#f4f4f4">' +
     _donutSvg(pctGeneral, '#5b8f27', 72) +
     '<div style="font-size:12px;line-height:1.6">' +
@@ -5785,7 +5793,7 @@ function _voiRenderTabla() {
         '<th rowspan="2"><span class="h-text">Desviación</span></th>' +
         '<th colspan="6" class="voi-group"><span class="h-text">Valor de ventana</span></th>' +
         '<th colspan="4" class="voi-group"><span class="h-text">Número de violaciones</span></th>' +
-        '<th colspan="4"><span class="h-text">Tiempo acomulado fuera de límite</span></th>' +
+        '<th colspan="4"><span class="h-text">Tiempo acumulado fuera de límite</span></th>' +
         '<th rowspan="2"><span class="h-text">Fecha de registro</span></th>' +
         '<th rowspan="2" class="actions-h"><span class="sr-only">Acciones</span></th>' +
       '</tr>' +
@@ -6069,9 +6077,24 @@ function _pintarOrigen(row) {
   }
   var det = document.querySelector('#doc-origen .doc-origen-det'); if (det) det.open = false;
 }
+// Fechas del CSV en dd/mm/aaaa: «05/Jun», «20/Jul/2026», «18 Jun 2026», «18 de junio de 2026» o «2026-06-18».
+// Sin año (p. ej. «05/Jun»), se usa el año de la sesión.
+function _fechaCsv(v, anio) {
+  var MES = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
+  function dd(n) { return ('0' + n).slice(-2); }
+  return v
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, function(m, y, mo, d) { return d + '/' + mo + '/' + y; })
+    .replace(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?\b/gi, function(m, d, mes, y) {
+      var k = MES[mes.slice(0, 3).toLowerCase()]; return k ? dd(d) + '/' + dd(k) + '/' + (y || anio) : m; })
+    .replace(/\b(\d{1,2})[\/-]([A-Za-z]{3})(?![A-Za-zÁÉÍÓÚáéíóúñ])(?:[\/-](\d{4}))?/g, function(m, d, mes, y) {
+      var k = MES[mes.toLowerCase()]; return k ? dd(d) + '/' + dd(k) + '/' + (y || anio) : m; })
+    .replace(/\b(\d{1,2})\s([A-Za-z]{3})\.?\s(\d{4})\b/g, function(m, d, mes, y) {
+      var k = MES[mes.toLowerCase()]; return k ? dd(d) + '/' + dd(k) + '/' + y : m; })
+    .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, function(m, d, mo, y) { return dd(d) + '/' + dd(mo) + '/' + y; });
+}
 // Exportación de las acciones: incluye Fuente / Origen, Registrado por y Fecha de registro.
 function exportarAccionesCsv() {
-  var ths = Array.prototype.slice.call(document.querySelectorAll('.accion-bloque table thead')[0].querySelectorAll('th'))
+  var ths = Array.prototype.slice.call(document.querySelectorAll('.accion-bloque table thead')[0].querySelectorAll('th:not(.actions-h)'))
     .map(function(th) { return th.textContent.trim(); }).filter(function(t) { return t; });
   var head = ['Bloque'].concat(ths, ['Fuente / Origen', 'Registrado por', 'Fecha de registro']);
   var rows = [];
@@ -6083,7 +6106,10 @@ function exportarAccionesCsv() {
       rows.push([nombre.trim()].concat(celdas, [o.fuente, o.por, o.fecha]));
     });
   });
-  var csv = [head].concat(rows).map(function(r) { return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+  // HU-AO-15 RN-5 (revisión 2026-12-10): separador «;», UTF-8 con BOM y fechas dd/mm/aaaa.
+  var s0 = (typeof sessions !== 'undefined' && typeof currentSessionId !== 'undefined' && sessions[currentSessionId]) || null;
+  var anioSesion = (/(\d{4})/.exec((s0 && s0.fecha) || '') || [])[1] || String(new Date().getFullYear());
+  var csv = [head].concat(rows).map(function(r) { return r.map(function(v) { return '"' + _fechaCsv(String(v), anioSesion).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
   try {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -8051,7 +8077,7 @@ function _nsAgendar() {
   var _b = window._buildDesarrolloHtml;
   if (_b) window._buildDesarrolloHtml = function(){
     var h = _b.apply(this, arguments);
-    return h.replace(/<tbody><\/tbody><\/table>/g, '<tbody><tr class="row"><td colspan="5" style="text-align:center;color:#6f6f6f;padding:4px 0">Sin acciones registradas</td></tr></tbody></table>');
+    return h.replace(/<tbody><\/tbody><\/table>/g, '<tbody><tr class="row"><td colspan="5" style="text-align:center;color:#6f6f6f;padding:4px 0">Sin acciones registradas.</td></tr></tbody></table>');
   };
 })();
 </script>
@@ -8620,7 +8646,8 @@ function _nsAgendar() {
     var doc = document.getElementById('acta-documento'); if (!doc || !s) return r;
     var tabs = doc.querySelectorAll(':scope > table');
     var area = (s.area || '').split(' · '), horas = (s.hora || '').split(' · ')[0].split(/\s*–\s*/);
-    var lugar = (s.datosInicio && s.datosInicio.lugar) || area[0];
+    // «Ubicación» = el Lugar de la sesión (HU-AO-35 RN-5, revisión 2026-12-10), el mismo de «Datos básicos»
+    var lugar = (s.datosInicio && s.datosInicio.lugar) || s.lugar || 'Control Room';
     if (tabs[0]) { var divs = tabs[0].querySelectorAll('td div'); if (divs[1]) divs[1].textContent = area[1] || area[0]; }
     if (tabs[1]) { var sp = tabs[1].querySelectorAll('[data-acta-editable]');
       txt(sp[1], 'Análisis Operacional - ' + (s.eyebrow || '').replace(' · ', ' — ')); txt(sp[2], s.fecha); txt(sp[3], lugar); txt(sp[4], horas[0]); txt(sp[5], horas[1]); }
@@ -10588,6 +10615,162 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && cur)
 addEventListener('scroll', function(e){ if (cur && !cur.panel.contains(e.target) && Date.now() - (cur.t0 || 0) > 400) closeP(false); }, true);
 new MutationObserver(function(){ clearTimeout(syncAll._t); syncAll._t = setTimeout(syncAll, 30); }).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['style','disabled']});
 syncAll();
+})();
+</script>
+<style id="ao-revision-2026-12-10">
+/* Revisión historias vs wireframes (2026-12-10) · Celular = Rama Responsive, modo Mobile (≤ 440 px), como el resto del archivo.
+   Glosario «Celular»: las tablas se desplazan de lado (HU-AO-01 RN-17) y los modales ocupan toda la pantalla (HU-AO-23 RN-19). */
+@media (max-width: 440px) {
+  rama-table .scroller{overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;}
+  rama-table .scroller > table{table-layout: auto; width: max-content; min-width: 100%;}
+  rama-modal .scrim, rama-modal .scrim.sheet{padding: 0; align-items: stretch;}
+  rama-modal .scrim .modal{width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    height: 100vh; height: 100dvh; max-height: 100vh !important; max-height: 100dvh !important;
+    margin: 0; border: 0; border-radius: 0;}
+  rama-modal .scrim .modal.confirm{justify-content: center;}
+}
+</style>
+<script>
+// Revisión historias vs wireframes (2026-12-10) · decisiones aprobadas.
+// 1. HU-AO-11 RN-8: salir de la sesión con cambios sin guardar por un camino que no guarda (menú lateral, enlaces del
+//    menú o de la barra superior) pide confirmación «Tienes cambios sin guardar». «Solo guardar» y las migas guardan
+//    antes de salir, así que no la muestran. «Salir sin guardar» sale y descarta: al retomar se ve lo último guardado.
+(function(){
+  var dirty = false, permitir = false, pendiente = null, foto = null;
+  function vista(){ return document.getElementById('view-session'); }
+  function enSesion(){ var v = vista(); return !!(v && v.style.display !== 'none' && v.offsetParent !== null); }
+  function marcar(){ if (enSesion()) dirty = true; }
+  function limpio(){ dirty = false; }
+  window._sesionConCambios = function(){ return dirty && enSesion(); };
+
+  // Lo que cambia la sesión: campos de la sesión, estados de los bloques, conclusiones y asistencia
+  ['input', 'change'].forEach(function(ev){
+    document.addEventListener(ev, function(e){ var v = vista(); if (v && e.target && v.contains(e.target)) marcar(); }, true);
+  });
+  ['setEstadoBloque', 'cambiarEstadoBloque', '_setConclusionMeta', 'registrarAsistencia'].forEach(function(n){
+    var f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function(){ var r = f.apply(this, arguments); marcar(); return r; };
+  });
+
+  // Al abrir o iniciar la sesión no hay cambios pendientes; se guarda una foto de los estados para poder descartarlos
+  function tomarFoto(){
+    foto = (typeof bloqueStatus !== 'undefined' && typeof currentSessionId !== 'undefined')
+      ? { id: currentSessionId, estados: JSON.parse(JSON.stringify(bloqueStatus)) } : null;
+  }
+  ['openSession', 'iniciarSesion'].forEach(function(n){
+    var f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function(){ var r = f.apply(this, arguments); limpio(); tomarFoto(); setTimeout(limpio, 0); return r; };
+  });
+  // «Solo guardar» (y las migas, que lo llaman) guarda: ya no hay cambios pendientes
+  var _sg = window.soloGuardarSesion;
+  if (typeof _sg === 'function') window.soloGuardarSesion = function(){ var r = _sg.apply(this, arguments); limpio(); return r; };
+
+  function descartar(){
+    limpio();
+    var s = (typeof sessions !== 'undefined' && typeof currentSessionId !== 'undefined') ? sessions[currentSessionId] : null;
+    if (s && !s.bloqueStatus && foto && foto.id === currentSessionId) s.bloqueStatus = foto.estados;
+  }
+
+  // Caminos que salen de la sesión sin guardar
+  var SALIDAS = 'nav[aria-label="Análisis Operacional"] button[title="Mis acciones"], #menuLegacy a.link, rama-topbar-legacy a[href]';
+  document.addEventListener('click', function(e){
+    if (permitir) return;
+    var el = e.target && e.target.closest && e.target.closest(SALIDAS);
+    if (!el || !window._sesionConCambios()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    pendiente = el;
+    if (typeof cerrarMenu2 === 'function') { try { cerrarMenu2(); } catch (x) {} }
+    openModal('modalConfirmSalirSesion');
+  }, true);
+  window._sesionSalirSinGuardar = function(){
+    var el = pendiente; pendiente = null;
+    descartar();
+    closeModal('modalConfirmSalirSesion');
+    if (typeof closeSession === 'function') closeSession();
+    if (el) { permitir = true; try { el.click(); } finally { permitir = false; } }
+  };
+})();
+
+// 6. HU-AO-05 RN-5/RN-7 y HU-AO-06 RN-15: una sesión que sale de una plantilla («Por agendar») trae sugeridos el
+//    moderador (responsable de la plantilla), el documentador (el de la última sesión de esa plantilla) y los
+//    convocados (los participantes de la plantilla). Todo se puede cambiar; el moderador sigue siendo opcional.
+(function(){
+  if (typeof sessions === 'undefined') return;
+  function copia(x){ return JSON.parse(JSON.stringify(x)); }
+  function unicos(lista){ var vistos = {}; return lista.filter(function(p){ if (vistos[p.nombre]) return false; vistos[p.nombre] = 1; return true; }); }
+  function correo(n){ return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '.') + '@ecopetrol.com.co'; }
+  var PLANTILLAS = window.PLANTILLAS_AO = {
+    'Planta Cusiana C': { responsable: 'Coordinador Producción Castilla', documentador: 'Ingeniero de Procesos',
+      participantes: unicos(copia(sessions.s8.convocados || [])) },
+    'Planta Cusiana B': { responsable: 'Supervisor Estación Castilla 2', documentador: 'Ingeniero de Integridad',
+      participantes: [
+        { nombre: 'Supervisor Estación Castilla 2', correo: correo('Supervisor Estación Castilla 2') },
+        { nombre: 'Ingeniero de Integridad' },
+        { nombre: 'Técnico de Mantenimiento' },
+        { nombre: 'Ingeniero de Confiabilidad', correo: correo('Ingeniero de Confiabilidad') },
+        { nombre: 'Operador Sección Crudos EC2', correo: correo('Operador Sección Crudos EC2') } ] },
+    'Depto. Piedemonte Sur': { responsable: (sessions.s7 && sessions.s7.resp) || 'Técnico de Instrumentación', documentador: 'Ingeniero de Confiabilidad',
+      participantes: unicos(copia((sessions.s7 && sessions.s7.convocados) || [])) },
+    'Campo Quifa': { responsable: 'Supervisor Sección Crudos EC2', documentador: 'Ingeniero de Procesos',
+      participantes: [
+        { nombre: 'Supervisor Sección Crudos EC2' },
+        { nombre: 'Operador Sección Crudos EC2', correo: correo('Operador Sección Crudos EC2') },
+        { nombre: 'Ingeniero de Procesos', correo: correo('Ingeniero de Procesos') },
+        { nombre: 'Técnico de Instrumentación', correo: correo('Técnico de Instrumentación') } ] }
+  };
+  function aplicar(s, nombre){
+    var p = PLANTILLAS[nombre]; if (!s || !p) return;
+    s.plantilla = nombre;
+    s.resp = p.responsable;
+    s.convocados = copia(p.participantes);
+    s.participantes = s.convocados.length;
+  }
+  // Sesiones agendadas de ejemplo: s8 sale de «Planta Cusiana C» y s9 de «Depto. Piedemonte Sur»
+  if (sessions.s8) aplicar(sessions.s8, 'Planta Cusiana C');
+  if (sessions.s9) aplicar(sessions.s9, 'Depto. Piedemonte Sur');
+
+  // Al agendar desde «Por agendar», la sesión nueva queda con los datos de su plantilla
+  var enCurso = null;
+  function conPlantilla(n, cond){
+    var f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function(){
+      var antes = enCurso;
+      if (!cond || cond()) enCurso = (typeof _agendarNombre !== 'undefined' && _agendarNombre) || null;
+      try { return f.apply(this, arguments); } finally { enCurso = antes; }
+    };
+  }
+  conPlantilla('_confirmarAgendar');
+  conPlantilla('confirmarEIniciar', function(){ return typeof _wizardModo !== 'undefined' && _wizardModo === 'agendar'; });
+  var _fa = window._filaAgendada;
+  if (typeof _fa === 'function') window._filaAgendada = function(){
+    var tr = _fa.apply(this, arguments);
+    var m = tr && /currentSessionId='([^']+)'/.exec(tr.getAttribute('onclick') || '');
+    if (m && enCurso && PLANTILLAS[enCurso]) aplicar(sessions[m[1]], enCurso);
+    return tr;
+  };
+
+  // Paso 1 de «Iniciar sesión»: moderador y documentador sugeridos (editables)
+  var _ab = window.abrirModalInicioSesion;
+  if (typeof _ab === 'function') window.abrirModalInicioSesion = function(){
+    var r = _ab.apply(this, arguments);
+    var s = sessions[currentSessionId], p = s && s.plantilla && PLANTILLAS[s.plantilla];
+    if (p) {
+      var d = s.datosInicio || {};
+      var mo = document.getElementById('wz-moderador'), doc = document.getElementById('wz-documentador');
+      if (mo) mo.value = d.moderador !== undefined ? d.moderador : (s.resp || p.responsable);
+      if (doc) doc.value = d.documentador || p.documentador;
+    }
+    return r;
+  };
+  // El documentador elegido queda como sugerido para la próxima sesión de la misma plantilla
+  var _ce = window.confirmarEIniciar;
+  if (typeof _ce === 'function') window.confirmarEIniciar = function(){
+    var iniciar = typeof _wizardModo === 'undefined' || _wizardModo !== 'agendar';
+    var id = currentSessionId, r = _ce.apply(this, arguments), s = id && sessions[id];
+    if (iniciar && s && s.plantilla && PLANTILLAS[s.plantilla] && s.datosInicio && s.datosInicio.documentador)
+      PLANTILLAS[s.plantilla].documentador = s.datosInicio.documentador;
+    return r;
+  };
 })();
 </script>
 </body>

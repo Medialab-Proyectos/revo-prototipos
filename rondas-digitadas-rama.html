@@ -2937,11 +2937,36 @@ const dmin = (a, b) => Math.max(0, Math.round((b - a) / MIN));
 const hhmm = m => p2(Math.floor(m / 60)) + ':' + p2(m % 60);
 const tInicio = r => dmin(r.gen, r.primer), tFin = r => dmin(r.gen, r.ultimo), tEjec = r => tFin(r) - tInicio(r);
 
+/* ═══ Franja del turno en curso (regla de negocio): de 06:00 a 14:00, de 14:00 a 22:00 o de 22:00 a 06:00; antes de las 06:00
+   sigue el turno de noche que empezó ayer (del día en que empieza el turno al siguiente). El reporte abre con esa franja.
+   Los datos de ejemplo están fijos al 16/Jun/2026 10:00 (HOY, a mitad del turno de 06:00 a 14:00). Para que el reporte abra con
+   resultados a cualquier hora, las rondas de ese turno se copian en el turno en curso del navegador y HOY pasa a ser la hora del
+   navegador. El histórico (abril a junio) no cambia: las cifras y los enlaces con fecha de otras pantallas siguen iguales.
+   Las copias no enlazan a Ncr-Incidentes (soloRonda): allí no existen. ═══ */
+function turnoDe(d){ const h = d.getHours(), ini = h >= 22 ? 22 : h >= 14 ? 14 : h >= 6 ? 6 : -2;   /* -2 = 22:00 de ayer */
+  return {inicio:new Date(d.getFullYear(), d.getMonth(), d.getDate(), ini), fin:new Date(d.getFullYear(), d.getMonth(), d.getDate(), ini + 8)}; }
+(function rondasDelTurnoEnCurso(){
+  const ahora = new Date(), t = turnoDe(ahora), demo = turnoDe(HOY);
+  if (t.inicio <= demo.inicio) return;                      /* el reloj cae dentro de los datos de ejemplo: no hace falta copiar */
+  /* si el turno lleva menos de lo que llevaba el de ejemplo, las horas de generación se acercan al inicio (nada queda en el futuro) */
+  const k = Math.min(1, (ahora - t.inicio) / (HOY - demo.inicio));
+  const hoy0 = new Date(HOY.getFullYear(), HOY.getMonth(), HOY.getDate());
+  RONDAS.filter(r => r.gen >= hoy0).forEach(r => {
+    const desp = t.inicio.getTime() + (r.gen - demo.inicio) * k - r.gen.getTime(), mover = f => f && new Date(f.getTime() + desp);
+    const c = {id:RONDAS.length + 1, nombre:r.nombre, area:r.area, ruta:r.ruta, puesto:r.puesto, gen:mover(r.gen), primer:mover(r.primer), ultimo:mover(r.ultimo),
+      web:r.web, nEq:r.nEq, nTar:r.nTar, omitido:r.omitido, regs:r.regs.map(x => ({...x, gen:mover(x.gen), rest:mover(x.rest), fCom:mover(x.fCom), soloRonda:true}))};
+    Object.defineProperties(c, {tareas:{get:() => detalle(c).realizadas}, eqVis:{get:() => detalle(c).equipos.length}, eqTotal:{get:() => detalle(c).eqTotal}});
+    RONDAS.push(c);
+  });
+  HOY.setTime(ahora.getTime());
+})();
+
 /* ═══ Filtros: la misma «Barra de filtros» de Ncr-Incidentes, con los campos del Buscador de la Suite
    (Nombre de la ronda, Área organizativa, Puesto de trabajo y Fecha «Entre» con hora). El nombre se elige de una lista con
    buscador (en la Suite no autocompletaba). Borrador D, aplicado F. ═══ */
 const HOY_ISO = isoL(HOY).slice(0, 10);
-const BASE = () => ({nombre:[], area:[], puesto:'', desde:HOY_ISO + 'T00:00', hasta:HOY_ISO + 'T00:00', hIni:'05:00', hFin:'11:00'});
+/* Por defecto, la franja del turno en curso según la hora del navegador (turnoDe, en rondas_turno.js): a las 09:35, hoy de 06:00 a 14:00 */
+const BASE = () => { const t = turnoDe(new Date()); return {nombre:[], area:[], puesto:'', desde:isoL(t.inicio).slice(0, 10) + 'T00:00', hasta:isoL(t.fin).slice(0, 10) + 'T00:00', hIni:isoL(t.inicio).slice(11), hFin:isoL(t.fin).slice(11)}; };
 let F = BASE(), D = null, ORDEN = {k:'gen', dir:'desc'}, PAG = 1, POR_PAG = 25, ABRIR = null;
 (function leerDireccion(){ const q = new URLSearchParams(location.search || (location.hash.split('?')[1] || ''));
   if (q.get('area')) F.area = [q.get('area')]; if (q.get('puesto')) F.puesto = q.get('puesto'); if (q.get('nombre')) F.nombre = q.get('nombre').split('|');
@@ -3088,6 +3113,7 @@ const TXT_IND = {vc:'Ventana operativa crítica o incidente', ve:'Ventana operat
 function indH(x){ if (!x.ind) return ''; const punto = `<span class="ind i-${x.ind}" title="${TXT_IND[x.ind]}" aria-hidden="true"></span>`;
   if (x.ind === 'ok') return punto + '<span class="sr-only">Conforme</span>';
   const g = x.reg, dia = isoL(g.gen).slice(0, 10);
+  if (g.soloRonda) return punto + x.tipo;                    /* ejemplos que sólo existen en esta pantalla: no están en Ncr-Incidentes */
   return punto + `<a class="lnk" href="ncr-incidentes-rama.html?${new URLSearchParams({area:g.area, alias:g.t.alias, desde:dia + 'T00:00', hasta:dia + 'T23:59'})}" title="${TXT_IND[x.ind]} · ver en Ncr-Incidentes">${x.tipo}</a>`; }
 const VACIO = '<span class="s">—</span>';
 const comBtn = (x, id, quien) => x.com ? btn('1', 'ghost', 'xs', null, null, ` aria-haspopup="dialog" aria-label="Ver el comentario de ${esc(quien)}" onclick="verComentario('${id}', this)"`) : '<span class="s">0</span>';

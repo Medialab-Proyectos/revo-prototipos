@@ -95,7 +95,29 @@
   .dh-meta .item strong{color:var(--text-black);font-weight:600}
   .dh-upd-btn{color:var(--primary);background:transparent;border:0;font-weight:700;font-size:13px;cursor:pointer;margin-left:auto}
   .dh-upd-btn:hover{text-decoration:underline}
+  .dh-upd-btn:disabled{color:var(--text-subtle);cursor:not-allowed;text-decoration:none}
+  /* Animación de carga de Rama (HU-43 RN-5; rama-storybook projects/rama/loading): cada bloque del tablero la muestra,
+     centrada, en lugar de su contenido mientras carga. Ícono de 18 px que gira y puntos en 6 fotogramas de 200 ms (1,2 s). */
+  .blk-loading{position:relative;pointer-events:none}
+  .blk-loading > :not(.blk-loading-overlay){visibility:hidden}
+  .blk-loading-overlay{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:var(--bg-white);border-radius:inherit}
+  .rama-loading{display:inline-flex;align-items:center;justify-content:center;gap:var(--rama-space-8, 8px);height:22px;box-sizing:border-box;padding:1px var(--rama-space-12, 12px);font:var(--rama-weight-bold, 700) 14px/16px var(--rama-font, 'Inter', system-ui, sans-serif);color:var(--rama-text-primary-2, var(--primary-dark));white-space:nowrap}
+  .rama-loading .rama-icon{display:inline-flex;flex:none;line-height:0}
+  .rama-loading .rama-icon svg{stroke:none}
+  .rama-loading .ic{transform:rotate(180deg);animation:rama-load-icon 1.2s step-end infinite}
+  .rama-loading .dots{display:inline-block;width:12px;text-align:left}
+  .rama-loading .dots::after{content:'...';animation:rama-load-dots 1.2s step-end infinite}
+  @keyframes rama-load-icon{0%{transform:rotate(180deg)}16.667%{transform:rotate(135deg)}33.333%{transform:rotate(75deg)}50%{transform:rotate(15deg)}66.667%{transform:rotate(-60deg)}83.333%{transform:rotate(-105deg)}}
+  @keyframes rama-load-dots{0%,50%{content:'...'}16.667%,83.333%{content:'.'}33.333%,66.667%{content:'..'}}
+  @media (prefers-reduced-motion: reduce){.rama-loading .ic,.rama-loading .dots::after{animation:none}}
   .dh-crumb .dh-vpn{margin-left:auto}
+  .dh-vpn.off{background:var(--error-bg);color:var(--error-text)}
+  /* Sin VPN (HU-50): aviso persistente rojo arriba del panel y botones deshabilitados con Tooltip de Rama. */
+  .rp-vpn-alert{flex:none;padding:var(--s3) var(--s5) 0}
+  .rp-vpn-alert .doc-readonly-banner{margin-bottom:0;background:var(--error-bg)}
+  .vpn-off-wrap{display:inline-flex;cursor:not-allowed;border-radius:var(--r-sm)}
+  .vpn-off-wrap > button{pointer-events:none}
+  .doc-attach-btn:disabled{border-color:var(--border-default);background:var(--bg-subtle);color:var(--text-subtle);cursor:not-allowed}
   .dh-vpn{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:6px;background:var(--success-bg);color:var(--success-text);padding:5px 12px;border-radius:var(--r-full);font-weight:600;font-size:12px}
   .dh-help-link{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;color:var(--primary);font-weight:600;font-size:13px;cursor:pointer;padding:0}
   .dh-help-link:hover{text-decoration:underline}
@@ -112,6 +134,8 @@
   /* (columnas según el ancho real del tablero: ver @container al final de los estilos) */
   .kpi-card{background:#fff;border:1px solid var(--border-inset);border-radius:var(--r-md);box-shadow:var(--shadow-card);overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
   .kpi-card:hover{border-color:var(--primary)}
+  a.kpi-card,a.sect-link{text-decoration:none;color:inherit}
+  a.sect-link{color:var(--primary)}
   .kpi-bar{height:4px;border-radius:var(--r-lg) var(--r-lg) 0 0}
   .kpi-bar.warn{background:var(--warning-fill)}
   .kpi-bar.error{background:var(--error-fill)}
@@ -336,6 +360,7 @@
   .tri-progress span{height:100%}
   .legend-row{display:flex;gap:var(--s5);flex-wrap:wrap;font-size:12.5px;color:var(--text-muted);margin-top:4px}
   .legend-row .li{display:inline-flex;align-items:center;gap:6px}
+  .legend-row.disp-legend{gap:6px}
 
   /* ===== Bars ranking ===== */
   .rank-bars{display:flex;flex-direction:column;gap:8px}
@@ -1162,11 +1187,13 @@ html,body{max-width:none;margin:0;overflow-x:clip} /* a todo el ancho de la pant
   <select id="stateSwitcher">
     <option value="normal">Normal</option>
     <option value="error-global">Error global (falla de carga)</option>
+    <option value="cargando">Cargando: animación de carga por bloque</option>
     <option value="error-update">Banner: error al actualizar</option>
     <option value="error-widget">Error localizado en una tarjeta</option>
     <option value="sin-datos">Sin datos en una tabla</option>
     <option value="error-popup">Popup de error puntual</option>
     <option value="conflicto-edicion">Conflicto: otro usuario editando</option>
+    <option value="sin-vpn">Sin VPN: conexión VPN desconectada</option>
     <option value="auto-aceptacion">Entrega de turno: puesto con auto-aceptación activada</option>
   </select>
 </div>
@@ -1202,6 +1229,7 @@ const ICONS = {
   refresh:'<svg width="14" height="14" viewBox="0 0 16 16" stroke-width="1.8" fill="none"><path d="M14 8a6 6 0 1 1-2-4.5"/><polyline points="14 2 14 6 10 6"/></svg>',
   calendar:'<svg width="14" height="14" viewBox="0 0 16 16" stroke-width="1.6" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5"/><line x1="2" y1="7" x2="14" y2="7"/><line x1="5" y1="2" x2="5" y2="4"/><line x1="11" y1="2" x2="11" y2="4"/></svg>',
   home:'<svg width="14" height="14" viewBox="0 0 16 16" stroke-width="1.6" fill="none"><path d="M2 8l6-5 6 5"/><path d="M4 7v7h8V7"/></svg>',
+  wifiOff:'<svg width="14" height="14" viewBox="0 0 16 16" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M2 6a9 9 0 0 1 12 0"/><path d="M4.5 8.5a5.5 5.5 0 0 1 7 0"/><circle cx="8" cy="12" r="1" fill="currentColor" stroke="none"/><line x1="2" y1="2" x2="14" y2="14"/></svg>',
   wifi:'<svg width="14" height="14" viewBox="0 0 16 16" stroke-width="1.6" fill="none"><path d="M2 6a9 9 0 0 1 12 0"/><path d="M4.5 8.5a5.5 5.5 0 0 1 7 0"/><circle cx="8" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
   close:'<svg width="16" height="16" viewBox="0 0 16 16" stroke-width="2"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>',
   back:'<svg width="15" height="15" viewBox="0 0 16 16" stroke-width="2" fill="none"><polyline points="10 3 5 8 10 13"/></svg>',
@@ -1318,9 +1346,10 @@ const VOI_INCIDENTS_TABLE = [
   { equipo:'Compresor C-12', area:'Estacion Acacias 90K', variable:'Vibración', valor:'4.2 mm/s', ventana:'< 4.0 mm/s', criterio:'VOI Estándar', estado:'cerrada' },
 ];
 function voiIncidentesRows(){ return VOI_INCIDENTS_TABLE.filter(r => enMiArea(r.area)); }
+/* HU-24 RN-13: solo los últimos 30 días (17 may – 16 jun 2026); termina en la semana actual, sin semanas futuras. */
 const NCR_TREND_WEEKS = [
-  { lbl:'Sem 16', ncr:9, inc:2 },{ lbl:'Sem 17', ncr:11, inc:1 },{ lbl:'Sem 18', ncr:10, inc:3 },
-  { lbl:'Sem 19 · hoy', ncr:14, inc:4, today:true },{ lbl:'Sem 20', ncr:8, inc:1 },{ lbl:'Sem 21', ncr:12, inc:2 },{ lbl:'Sem 22', ncr:12, inc:1 },
+  { lbl:'Sem 21', ncr:9, inc:2 },{ lbl:'Sem 22', ncr:11, inc:1 },{ lbl:'Sem 23', ncr:10, inc:3 },
+  { lbl:'Sem 24', ncr:12, inc:2 },{ lbl:'Sem 25 · hoy', ncr:14, inc:4, today:true },
 ];
 /* Inhibiciones en capas de protección y lazos de control en manual: una fila por alarma / lazo, en su área real. */
 const INHIB_ROWS = [
@@ -2253,6 +2282,21 @@ const RONDAS_DATA = [
       ]},
     ] },
 ];
+/* HU-52 RN-15 / HU-38.1 RN-7: ronda que terminó su turno «En curso» → «Extemporánea». Conserva lo registrado,
+   sigue en «Rondas por realizar» con «Documentar» (aunque Desde y Hasta estén en el turno en curso) y se termina
+   igual que las demás; al terminarla queda registrada como extemporánea. Nombre de ejemplo. */
+(function(){
+  const r7 = RONDAS_DATA.find(x => x.id === 7);
+  const eqReg = JSON.parse(JSON.stringify(r7.equipos[0]));
+  eqReg.nombre = 'Bomba Transferencia BT-4'; eqReg.estadoEquipo = 'Operando';
+  eqReg.tareas.forEach(t => { t.valor = '108'; });
+  const eqPend = JSON.parse(JSON.stringify(r7.equipos[0]));
+  eqPend.nombre = 'Bomba Transferencia BT-5';
+  RONDAS_DATA.push({ id:8, nombre:'Ronda Cierre Crudos EC2', area:'Seccion Crudos EC2', puesto:'Operador-Seccion Crudos EC2', responsable:'Soporte Revo',
+    turno:'Turno C8 22-06', fecha:'15/Jun/2026 22:00:00', estado:'extemporanea', iniciada:'15/Jun/2026 22:40', equipos:[eqReg, eqPend] });
+})();
+/* Rondas por realizar = por realizar + extemporáneas (HU-38.1 RN-7). */
+function esPorRealizar(r){ return r.estado === 'por-realizar' || r.estado === 'extemporanea'; }
 /* Ejemplo de ronda larga: "Ronda Despacho EC2" recorre 14 equipos, así se ve el paginador de equipos (10 por página). */
 (function(){
   const r0 = RONDAS_DATA.find(x => x.id === 0);
@@ -2279,6 +2323,28 @@ RONDAS_DATA.forEach(r => (r.equipos || []).forEach(eq => (eq.tareas || []).forEa
 /* ============================================================
    DATOS POR ROL — 5 roles reales del Figma
    ============================================================ */
+/* Acciones enviadas al análisis operacional integrado (HU-14). Hoy = 16 jun 2026 en el prototipo.
+   La franja cuenta todas; la lista muestra hasta 5, ordenadas por fecha límite con las vencidas primero (RN-5, RN-6),
+   y el punto de color sale del estado de cada acción (RN-2). Nombres de ejemplo. */
+const AO_HOY = '2026-06-16';
+const AO_INTEGRADO_ACCIONES = { items:[
+  { t:'Acción análisis operacional integrado 1', estado:'abierta',    fecha:'2026-06-10' },
+  { t:'Acción análisis operacional integrado 2', estado:'en-proceso', fecha:'2026-06-18' },
+  { t:'Acción análisis operacional integrado 3', estado:'en-proceso', fecha:'2026-06-12' },
+  { t:'Acción análisis operacional integrado 4', estado:'abierta',    fecha:'2026-06-22' },
+  { t:'Acción análisis operacional integrado 5', estado:'en-proceso', fecha:'2026-06-25' },
+  { t:'Acción análisis operacional integrado 6', estado:'cerrada',    fecha:'2026-06-20' },
+  { t:'Acción análisis operacional integrado 7', estado:'en-proceso', fecha:'2026-07-02' },
+  { t:'Acción análisis operacional integrado 8', estado:'cerrada',    fecha:'2026-06-28' },
+  { t:'Acción análisis operacional integrado 9', estado:'en-proceso', fecha:'2026-07-08' },
+  { t:'Acción análisis operacional integrado 10', estado:'cerrada',   fecha:'2026-07-10' },
+  { t:'Acción análisis operacional integrado 11', estado:'cerrada',   fecha:'2026-07-15' },
+] };
+function aoVencida(a){ return a.estado !== 'cerrada' && a.fecha < AO_HOY; }
+function aoAccionesOrdenadas(items){
+  /* Primero las vencidas, de la más antigua a la más reciente; después las demás, de la fecha más próxima a la más lejana. */
+  return items.slice().sort((x, y) => (aoVencida(y) - aoVencida(x)) || x.fecha.localeCompare(y.fecha));
+}
 const ROLES = {
   nacional: {
     key:'nacional', initials:'CN', name:'Coordinador nacional', roleLabel:'Nivel nacional',
@@ -2293,7 +2359,7 @@ const ROLES = {
     ],
     cargo:{ title:'Gerencia general a mi cargo', subtitle:'2 gerencias generales · 2 con alerta',
       cards:[ {name:'Gerencia General Producción de Crudo', badge:'Alerta', cls:'warn', pct:'76%', ncr:8}, {name:'Gerencia General Producción de Gas', badge:'Alerta', cls:'warn', pct:'76%', ncr:8} ] },
-    accionesPendientes:{ abierta:2, enProceso:5, cerradas:4, items:['Acción análisis operacional integrado 1','Acción análisis operacional integrado 2','Acción análisis operacional integrado 3'] },
+    accionesPendientes: AO_INTEGRADO_ACCIONES,
     disponibilidad:'simple',
     voi:{ dentro:300, pct:'95%', estandar:11, critica:3 },
     ncrTotal:76, incTotal:14,
@@ -2323,7 +2389,7 @@ const ROLES = {
         {name:'Departamento de Produccion Apiay', badge:'Alerta', cls:'warn', pct:'76%', ncr:8},
         {name:'Departamento de Mantenimiento Apiay', badge:'Alerta', cls:'warn', pct:'82%', ncr:4},
       ] },
-    accionesPendientes:{ abierta:2, enProceso:5, cerradas:4, items:['Acción análisis operacional integrado 1','Acción análisis operacional integrado 2','Acción análisis operacional integrado 3'] },
+    accionesPendientes: AO_INTEGRADO_ACCIONES,
     disponibilidad:'simple',
     voi:{ dentro:300, pct:'91%', estandar:11, critica:3 },
     ncrTotal:76, incTotal:14,
@@ -2721,6 +2787,7 @@ function wireSortExport(prefix, filtersObj, exportLabel){
     renderApp();
   });
   const exportBtn = document.getElementById(prefix+'Export');
+  if (exportBtn && sinVpn()) bloquearSinVpn(exportBtn, 'exportar');   // HU-50 RN-8b
   if (exportBtn) exportBtn.addEventListener('click', () => {
     showSnackbar('success', '¡Exportado con éxito!', `Se descargó ${exportLabel} en Excel, con los filtros actuales aplicados.`);
   });
@@ -2792,6 +2859,19 @@ function highlightCard(hl){
   </div></div>`;
 }
 
+/* HU-18 T-1: barra con un tramo por estado (OP, SB, FS, MT, MC), cada uno con su color.
+   OP en verde y FS en rojo (HU-19 T-4); SB azul, MT naranja y MC amarillo, siempre con la sigla escrita en la leyenda. */
+const DISP_ESTADOS = [
+  { sigla:'OP', nombre:'Operando', color:'var(--success-fill)' },
+  { sigla:'SB', nombre:'Stand by', color:'var(--info-fill)' },
+  { sigla:'FS', nombre:'Fuera de servicio', color:'var(--error-fill)' },
+  { sigla:'MT', nombre:'Mantenimiento en taller', color:'var(--warning-fill)' },
+  { sigla:'MC', nombre:'Mantenimiento en campo', color:'var(--caution-fill)' },
+];
+function estadoProgress(segs){
+  const total = segs.reduce((a, x) => a + (x.n || 0), 0) || 1;
+  return `<div class="tri-progress disp-progress" role="img" aria-label="${segs.map(x => x.sigla + ' ' + x.n).join(', ')}">${segs.map(x => { const e = DISP_ESTADOS.find(d => d.sigla === x.sigla) || {}; return `<span data-estado="${x.sigla}" title="${x.sigla} · ${e.nombre || ''}: ${x.n}" style="width:${(x.n || 0) / total * 100}%;background:${e.color}"></span>`; }).join('')}</div>`;
+}
 function triProgress(success, caution, error){
   const total = success+caution+error || 1;
   return `<div class="tri-progress">
@@ -2811,16 +2891,19 @@ function rankBars(rows){
 }
 
 /* ===== Secciones compartidas (idénticas entre roles, según Figma) ===== */
+/* HU-16 RN-5 / HU-17: las tarjetas y «Ver todos» llevan al listado del módulo de Análisis Operacional,
+   que abre en su pestaña inicial «Por agendar». El tablero no tiene detalle ni reporte propio de Analoper. */
+const ANALOPER_LISTADO_URL = 'Analoper-rama.html';
 function sectionAnaloper(){
   return `<section class="sect">
     <div class="sect-h"><h2>Analoper · Análisis operacional<span class="sub">Desviaciones y acciones</span></h2>
-      <button class="sect-link" data-popup="analoper:Seguridad de procesos">Ver todos ${ICONS.arrowRight}</button></div>
+      <a class="sect-link" href="${ANALOPER_LISTADO_URL}" data-analoper-link>Ver todos ${ICONS.arrowRight}</a></div>
     <div class="kpi-row c3">${ANALOPER_CATEGORIAS.map(c=>analoperCategoria(c.label)).map(k=>`
-      <div class="kpi-card" data-popup="analoper:${k.label}">
+      <a class="kpi-card" href="${ANALOPER_LISTADO_URL}" data-analoper-link>
         <div class="kpi-bar ${k.bar}"></div>
         <div class="kpi-top"><span class="kpi-lbl">${k.label}</span><span class="kpi-val">${k.rows.length} Desviaciones</span></div>
         <div class="kpi-bottom"><span>${k.abiertas} abiertas · ${k.enProceso} en proceso · ${k.cerradas} cerradas</span></div>
-      </div>`).join('')}</div>
+      </a>`).join('')}</div>
     <div class="tbl-card">${renderTable(['Acción / Desviación','Tipo','Área organizativa','Fecha límite','Estado'],
       analoperRows().map(r=>[{t:r.accion,s:r.sub}, r.tipo, r.area, r.fecha, estadoBadge(r.estado)]),
       { allowEmpty:true, emptyMsg:'No hay acciones pendientes.' })}</div>
@@ -2874,7 +2957,7 @@ function sectionVOI(role, scopeTxt){
 }
 function sectionNcrTrend(role, title, sub){
   return `<section class="sect">
-    <div class="sect-h"><h2>${title||'NCR e Incidentes'}<span class="sub">${sub||'Tendencia últimos 30 días · detalle por planta a la derecha'}</span></h2><a class="btn ghost sm" href="ncr-incidentes-rama.html?${new URLSearchParams({area:(typeof ROL_AREA_BASE==='object'&&ROL_AREA_BASE[currentRoleKey])||'', estado:'Abierto|En proceso', de:'dash-ncr'}).toString()}">Ver reporte ${ICONS.arrowRight}</a></div>
+    <div class="sect-h"><h2>${title||'NCR e Incidentes'}<span class="sub">${sub||'Tendencia últimos 30 días · detalle por planta a la derecha'}</span></h2><a class="btn ghost sm" href="ncr-incidentes-rama.html?${new URLSearchParams({area:(typeof ROL_AREA_BASE==='object'&&ROL_AREA_BASE[currentRoleKey])||'', de:'dash-ncr'}).toString()}" data-ncr-reporte>Ver reporte ${ICONS.arrowRight}</a></div>
     <div class="pair-grid">
       <div class="metric-card">
         <div class="mc-head"><span class="mc-title">Tendencia NCR · Últimos 30 días</span></div>
@@ -2908,7 +2991,7 @@ function sectionDisponibilidadSimple(){
   return `<section class="sect"><div class="sect-h"><h2>Métricas<span class="sub">Reportes REVO existentes · agregados a ${esc(ROLES[currentRoleKey].header.title)}</span></h2>${enlaceDisponibilidad()}</div>
     <div class="kpi-row c2" style="margin-bottom:0"><div class="kpi-card" data-popup="disponibilidad" style="grid-column:span 1">
       <div class="kpi-top"><span class="kpi-lbl">Disponibilidad equipos · ${eq} equipos monitoreados</span><span class="kpi-val">${eq ? Math.round(op/eq*100) : 0}% en operación</span></div>
-      <div style="padding:0 var(--s5)">${triProgress(op,sb+mt+mc,fs)}<div class="legend-row" style="margin-bottom:8px">OP ${op} · SB ${sb} · FS ${fs} · MT ${mt} · MC ${mc}</div></div>
+      <div style="padding:0 var(--s5)">${estadoProgress(DISP_ESTADOS.map(e => ({ sigla:e.sigla, n:{OP:op, SB:sb, FS:fs, MT:mt, MC:mc}[e.sigla] })))}<div class="legend-row disp-legend" style="margin-bottom:8px">${DISP_ESTADOS.map(e => `<span class="li"><span class="sev-dot" style="background:${e.color}" aria-hidden="true"></span>${e.sigla} ${({OP:op, SB:sb, FS:fs, MT:mt, MC:mc})[e.sigla]}</span>`).join("<span class=\"dl-sep\"> · </span>")}</div></div>
       <div class="kpi-bottom"><span>&nbsp;</span>${ICONS.arrowRight}</div>
     </div></div></section>`;
 }
@@ -2917,21 +3000,27 @@ function statusStrip(abierta, enProceso, cerradas){
 }
 
 /* ===== Header compartido ===== */
+/* HU-29 RN-13 / HU-01 T-6: la insignia «Pendiente» de la fila de metadatos solo se muestra si al menos una fila
+   de «Mis responsabilidades hoy» está en Pendiente; sin nada pendiente no aparece (ni «0» ni otra insignia). */
+function tieneResponsabilidadPendiente(role){
+  const mr = role && role.misResponsabilidades;
+  return !!(mr && mr.resumen && mr.resumen.some(r => respLiveBadge(r).badge === 'Pendiente'));
+}
 function renderHeader(role){
   const h = role.header;
-  return `<div class="dh-crumb">${ICONS.home} Dashboard de gestión<span class="dh-vpn" role="status" aria-label="Conexión: VPN OK">${ICONS.wifi} Conexión: VPN OK</span></div>
+  return `<div class="dh-crumb">${ICONS.home} Dashboard de gestión${vpnPillHtml()}</div>
   <div class="dh-namerow">
     <div><h1 class="dh-title">${h.title}</h1><div class="dh-tag">${h.tag}</div></div>
     <div class="dh-summary">${h.summary}</div>
   </div>
   <div class="dh-meta">
-    ${h.pendingBadge?`${badge('warn','Pendiente')}<span class="sep"></span>`:''}
+    ${h.pendingBadge && tieneResponsabilidadPendiente(role)?`<span data-pending-badge>${badge('warn','Pendiente')}</span><span class="sep"></span>`:''}
     ${h.showTurno?`<span class="pill-turno">Turno A</span><span class="item">06:00 - 14:00</span><span class="sep"></span>`:''}
     ${h.scopeOpts?`<select>${h.scopeOpts.map(o=>`<option>${o}</option>`).join('')}</select><span class="sep"></span>`:''}
     <span class="item">${ICONS.calendar} Martes 16 Jun 2026</span><span class="sep"></span>
     <span class="item">${h.roleField}: <strong>${h.roleFieldVal}</strong></span><span class="sep"></span>
     <span class="item">${ICONS.refresh} Actualizado: hace 3 min</span>
-    <button class="dh-upd-btn">Actualizar</button>
+    <button class="dh-upd-btn" ${tableroCargando() ? 'disabled aria-disabled="true"' : ''}>Actualizar</button>
   </div>`;
 }
 
@@ -2947,8 +3036,11 @@ function renderGerencialDashboard(role){
     <div class="plants-grid">${role.cargo.cards.map(c=>plantCard(c, role.cargo.popupKey||'alert')).join('')}</div>`;
   if (role.accionesPendientes) {
     const ap = role.accionesPendientes;
-    html += `<div class="tbl-card"><div class="tbl-head"><h3>Acciones pendientes análisis operacional integrado</h3>${statusStrip(ap.abierta, ap.enProceso, ap.cerradas)}</div>
-      <div class="resp-list">${ap.items.map((it,i)=>`<div class="resp-row"><span class="sev-dot ${i===0?'error':i===1?'success':'warn'}"></span><div class="rtxt"><div class="rtitle">${it}</div></div><span class="chev">${ICONS.chevRight}</span></div>`).join('')}</div>
+    const cuenta = e => ap.items.filter(a => a.estado === e).length;
+    const filas = aoAccionesOrdenadas(ap.items).slice(0, 5);
+    const DOT = { abierta:'error', 'en-proceso':'warn', cerrada:'success' };
+    html += `<div class="tbl-card" data-ao-integrado><div class="tbl-head"><h3>Acciones pendientes análisis operacional integrado</h3><span style="display:inline-flex;align-items:center;gap:var(--s4);flex-wrap:wrap">${statusStrip(cuenta('abierta'), cuenta('en-proceso'), cuenta('cerrada'))}<a class="sect-link" href="${ANALOPER_LISTADO_URL}" data-analoper-link>Ver todos ${ICONS.arrowRight}</a></span></div>
+      ${filas.length ? `<div class="resp-list">${filas.map(a=>`<div class="resp-row" data-ao-fecha="${a.fecha}" data-ao-estado="${a.estado}"><span class="sev-dot ${DOT[a.estado] || ''}"></span><div class="rtxt"><div class="rtitle">${esc(a.t)}</div></div><span class="chev">${ICONS.chevRight}</span></div>`).join('')}</div>` : `<div class="tbl-note">No hay información para mostrar.</div>`}
     </div>`;
   } else if (role.actionOfDay) {
     /* Solo el coordinador redacta directrices. "Acción del día" y "Directrices por documentar" son lo
@@ -3089,7 +3181,7 @@ function fsWrap(inner, backLabel, backToKey, extraClass){
   return `<div class="fs-view ${extraClass||''}">
     <div class="fs-topbar">
       <button class="dh-back" data-back-to="${backToKey||''}">${ICONS.back} ${backLabel||'Volver al tablero'}</button>
-      <span class="dh-vpn" role="status" aria-label="Conexión: VPN OK">${ICONS.wifi} Conexión: VPN OK</span>
+      ${vpnPillHtml()}
     </div>
     ${inner}</div>`;
 }
@@ -3118,27 +3210,6 @@ function renderKpiModalFull(key){
   if (m.legend) inner += `<div class="legend-row" style="margin-bottom:var(--s5)">${m.legend.map(l=>`<span class="li"><span class="sev-dot ${l.cls}"></span>${l.lbl}</span>`).join('')}</div>`;
   if (m.note) inner += `<div class="fs-note">${ICONS.info}<div>${m.note}</div></div>`;
   inner += `<div class="fs-footer" style="gap:var(--s3)"><button class="btn outline" data-back>Cerrar</button>${key === 'disponibilidad' ? `<a class="btn primary" style="text-decoration:none" href="${urlDisponibilidad({})}">Ver reporte ${ICONS.arrowRight}</a>` : ''}</div>`;
-  return fsWrap(inner);
-}
-
-let analoperActiveTab = 'Seguridad de procesos';
-function renderAnaloperModalFull(tab){
-  analoperActiveTab = tab || analoperActiveTab;
-  const cats = ANALOPER_CATEGORIAS.map(c => analoperCategoria(c.label));
-  const t = analoperCategoria(analoperActiveTab);
-  const m = { title:'Análisis operacional', total: cats.reduce((a, c) => a + c.rows.length, 0), summary: cats.map(c => ({ label:c.label, val:c.rows.length })), tabs: Object.fromEntries(cats.map(c => [c.label, c])) };
-  let inner = `<h1 style="font-size:20px;font-weight:600;margin:0 0 var(--s4)">${m.title}</h1>
-    <div class="fs-banner">${m.total} desviaciones</div>
-    <div class="kpi-row c3" style="margin:var(--s4) 0 var(--s5)">${m.summary.map(s=>`<div class="kpi-card" style="cursor:default"><div class="kpi-top"><span class="kpi-lbl">${s.label}</span><span class="kpi-val">${s.val}</span></div></div>`).join('')}</div>
-    <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">Detalle desviaciones por categoría</div>
-    <div class="tabs-row">${Object.keys(m.tabs).map(k=>`<button class="tab-btn ${k===analoperActiveTab?'active':''}" data-analoper-tab="${k}">${k}</button>`).join('')}</div>
-    <div class="kpi-row c3" style="margin-bottom:var(--s4)">
-      <div class="kpi-card" style="cursor:default"><div class="kpi-bar error"></div><div class="kpi-top"><span class="kpi-lbl">Abiertas</span><span class="kpi-val">${t.abiertas}</span></div></div>
-      <div class="kpi-card" style="cursor:default"><div class="kpi-bar warn"></div><div class="kpi-top"><span class="kpi-lbl">En proceso</span><span class="kpi-val">${t.enProceso}</span></div></div>
-      <div class="kpi-card" style="cursor:default"><div class="kpi-bar success"></div><div class="kpi-top"><span class="kpi-lbl">Cerradas</span><span class="kpi-val">${t.cerradas}</span></div></div>
-    </div>
-    <div class="tbl-card">${renderTable(['Acción/Desviación','Tipo','Área organizativa','Fecha límite','Estado'], t.rows.map(r=>[{t:r.accion,s:r.sub}, r.tipo, r.area, r.fecha, estadoBadge(r.estado)]), {allowEmpty:true, emptyMsg:'No hay desviaciones en esta categoría.'})}</div>
-    <div class="fs-footer"><button class="btn outline" data-back>Cerrar</button></div>`;
   return fsWrap(inner);
 }
 
@@ -3440,6 +3511,56 @@ function closeSearchModal(){
   document.getElementById('searchModalScrim').classList.remove('open');
 }
 
+/* ===== Sin VPN (HU-04 T-2, HU-50) =====
+   - El indicador de la miga pasa a rojo: «Conexión: VPN desconectado», con wifi tachado.
+   - Listados y formularios del panel muestran arriba el aviso persistente rojo (no se puede cerrar).
+   - «Aceptar» al tomar la responsabilidad, «Exportar», «Descargar» de la plantilla y «Adjuntar archivo» quedan
+     deshabilitados con el Tooltip de Rama «Sin conexión con la VPN: no se puede {acción}.» (RN-7, RN-8b, T-5).
+   - Dentro de un formulario, Guardar, Entregar, Terminar… siguen habilitados: al pulsarlos aparece el error rojo
+     y la acción no se ejecuta (RN-4). */
+function sinVpn(){ return currentSimState === 'sin-vpn'; }
+function vpnPillHtml(){
+  return sinVpn()
+    ? `<span class="dh-vpn off" role="status" aria-label="Conexión: VPN desconectado">${ICONS.wifiOff} Conexión: VPN desconectado</span>`
+    : `<span class="dh-vpn" role="status" aria-label="Conexión: VPN OK">${ICONS.wifi} Conexión: VPN OK</span>`;
+}
+function sinVpnAvisoHtml(){
+  return `<div class="doc-readonly-banner" role="alert" data-sin-vpn-aviso>
+      <span class="drb-icon" style="background:var(--error-fill)">${ICONS.wifiOff}</span>
+      <span class="drb-body">
+        <strong class="drb-title" style="color:var(--error-text)">Sin conexión a la VPN</strong>
+        <span class="drb-text" style="color:var(--error-text)">Lo que registres ahora no se guardará y se perderá si sales. Espera a que vuelva la conexión para guardar.</span>
+      </span>
+    </div>`;
+}
+function bloquearSinVpn(btn, accion){
+  if (!btn || btn.hasAttribute('data-vpn-off')) return;
+  const tip = `Sin conexión con la VPN: no se puede ${accion}.`;
+  btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('data-vpn-off', '');
+  /* El botón deshabilitado no recibe el cursor: el Tooltip va en un contenedor que sí lo recibe (y el foco). */
+  const wrap = document.createElement('span');
+  wrap.className = 'vpn-off-wrap'; wrap.tabIndex = 0;
+  wrap.setAttribute('data-tip', tip); wrap.setAttribute('data-tip-wrap', ''); wrap.setAttribute('aria-label', tip);
+  btn.parentNode.insertBefore(wrap, btn); wrap.appendChild(btn);
+}
+/* Adjuntar dentro de los formularios del panel (entrega de turno, directriz, NCR/incidente, fuga). */
+function aplicarSinVpnPanel(scope){
+  if (!sinVpn() || !scope) return;
+  scope.querySelectorAll('.doc-attach-btn').forEach(b => bloquearSinVpn(b, 'adjuntar archivos'));
+}
+/* RN-4: estas acciones no se deshabilitan; al pulsarlas sin VPN aparece el error rojo y no se ejecutan. */
+const SIN_VPN_ACCIONES_RN4 = ['Guardar', 'Guardar y crear acción', 'Registrar fuga', 'Entregar Reporte', 'Aceptar reporte', 'Marcar como revisado', 'Marcar como leída', 'Terminar', 'Terminar ronda', 'Confirmar corte'];
+document.addEventListener('click', (e) => {
+  if (!sinVpn()) return;
+  const b = e.target.closest && e.target.closest('button');
+  if (!b || b.disabled || !b.closest('#respPanel, #confirmModalBox, #app')) return;
+  const txt = b.textContent.replace(/\s+/g, ' ').trim();
+  if (!SIN_VPN_ACCIONES_RN4.includes(txt)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (b.closest('#confirmModalBox')) closeConfirmModal();
+  showSnackbar('error', 'No se guardó', 'No hay conexión con la VPN. Intenta de nuevo cuando vuelva la conexión.');
+}, true);
+
 /* ===== Modal de confirmación de responsabilidad al documentar una entrega de turno ===== */
 let confirmModalRowIndex = null;
 let revSinComentarioOk = false;   // «Marcar sin comentario» confirmado en el popup
@@ -3456,14 +3577,37 @@ function conflictoLecturaHtml(puesto){
       </span>
     </div>`;
 }
-function openConflictoEdicion(puesto, targetPopupKey){
+/* HU-46 RN-5: el mismo bloqueo aplica a la directriz, a las NCR e incidentes y a la fuga cuando se editan en
+   Mis responsabilidades (lápiz o ícono «Documentar», o «Documentar ({n})»): mismos textos del modal y del aviso.
+   El bloqueo se libera al cerrar, volver al listado, cambiar de responsabilidad o descartar, y vence a los
+   30 minutos sin actividad (RN-3, RN-4): no tiene vista propia en el prototipo. */
+let conflictoLectura = null;   // { key, puesto }: registro abierto con «Ver y leer» (directriz, NCR/incidente, fuga)
+function conflictoEdicionDe(key){
+  if (currentSimState !== 'conflicto-edicion' || !key) return null;
+  let m;
+  if ((m = key.match(/^directrizCrear:(\d+)$/))) { const r = DIRECTRICES_DOC_ROWS.find(x => x.id === +m[1]); return r && r.estado !== 'cerrado' ? r.puesto : null; }
+  if ((m = key.match(/^incidenteDoc(?:Bulk)?:([\d,]+)$/))) { const r = INCIDENTES_DOC_ROWS.find(x => x.id === +m[1].split(',')[0]); return r && r.estado === 'abierta' ? (r.puesto || 'Operador-' + r.area) : null; }
+  if ((m = key.match(/^contencionDoc:(\d+)$/))) { const r = CONTENCION_ROWS.find(x => x.id === +m[1]); return r && r.estado !== 'Cerrada' ? 'Supervisor-' + r.area : null; }
+  return null;
+}
+/* «Ver y leer» en directriz, NCR/incidente o fuga: aviso azul arriba y el formulario en solo lectura. */
+function aplicarConflictoLectura(aside, body, foot){
+  const view = body && body.querySelector('.fs-view');
+  if (!view) return;
+  view.insertAdjacentHTML('afterbegin', conflictoLecturaHtml(conflictoLectura.puesto));
+  view.querySelectorAll('[contenteditable="true"]').forEach(el => el.setAttribute('contenteditable', 'false'));
+  view.querySelectorAll('input, textarea, select').forEach(el => { el.disabled = true; });
+  view.querySelectorAll('button').forEach(el => { if (!el.closest('[data-doc-toggle]')) el.disabled = true; });
+  if (foot) { foot.hidden = true; foot.innerHTML = ''; }
+}
+function openConflictoEdicion(puesto, targetPopupKey, lecturaGenerica){
   const box = document.getElementById('confirmModalBox');
   box.innerHTML = `<h2>No es posible documentar</h2>
     <p>No puedes documentar este reporte ahora mismo. Abierto por <strong>${esc(puesto)}</strong>, quien tiene la responsabilidad actual de la documentación.</p>
     <div class="cm-actions"><button class="btn primary" id="confirmModalAccept">Aceptar</button><button class="btn outline" id="confirmModalVer">Ver y leer</button></div>`;
   document.getElementById('confirmModalScrim').classList.add('open');
   document.getElementById('confirmModalAccept').addEventListener('click', closeConfirmModal);
-  document.getElementById('confirmModalVer').addEventListener('click', () => { closeConfirmModal(); openPopup(targetPopupKey); });
+  document.getElementById('confirmModalVer').addEventListener('click', () => { if (lecturaGenerica) conflictoLectura = { key: targetPopupKey, puesto }; closeConfirmModal(); openPopup(targetPopupKey); });
 }
 function openEntregaTurnoConfirm(rowIndex){
   const row = ENTREGA_TURNO_ROWS[rowIndex];
@@ -3474,7 +3618,7 @@ function openEntregaTurnoConfirm(rowIndex){
 function openRondaConfirm(rondaId){
   const r = RONDAS_DATA.find(x=>x.id===rondaId);
   /* Por realizar y por finalizar (cortada): si otra persona la tiene abierta, avisar antes de pedir la responsabilidad. */
-  if (currentSimState === 'conflicto-edicion' && (r.estado === 'por-realizar' || r.estado === 'cortada')) { openConflictoEdicion(r.puesto, 'rondaDoc:' + rondaId); return; }
+  if (currentSimState === 'conflicto-edicion' && (esPorRealizar(r) || r.estado === 'cortada')) { openConflictoEdicion(r.puesto, 'rondaDoc:' + rondaId); return; }
   openClaimConfirm('la ronda', 'rondaDoc:' + rondaId, `Vas a diligenciar <strong>${esc(r.nombre)}</strong>, del puesto de trabajo <strong>${esc(r.puesto)}</strong>.`);
 }
 function openClaimConfirm(entidadTxt, targetPopupKey, detalleHtml){
@@ -3495,6 +3639,8 @@ function openClaimConfirm(entidadTxt, targetPopupKey, detalleHtml){
     openPopup(targetPopupKey);
   });
   document.getElementById('confirmModalCancel').addEventListener('click', closeConfirmModal);
+  /* HU-50 RN-7: sin VPN nadie toma la responsabilidad (ni el bloqueo de edición de HU-46); «Cancelar» cierra. */
+  if (sinVpn()) bloquearSinVpn(document.getElementById('confirmModalAccept'), 'aceptar la responsabilidad');
 }
 function closeConfirmModal(){
   document.getElementById('confirmModalScrim').classList.remove('open');
@@ -4711,7 +4857,6 @@ function renderDirectrizDoc(idx){
   const misP = directricesFilters.puesto ? [directricesFilters.puesto] : misPuestosDelRol();
   let inner = `<div class="fs-head-l" style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);flex-wrap:wrap">
       <h1>${esc(d.t)}</h1>
-      <button type="button" class="dh-help-link" id="directrizAyuda">${ICONS.info} Ayuda</button>
     </div>
     <div class="tbl-card" style="padding:var(--s5) var(--s6);margin-bottom:var(--s5)">
       <div class="doc-field-row"><span class="dfr-label">Área organizativa</span><span class="dfr-value">${esc(d.area)}</span></div>
@@ -5066,7 +5211,7 @@ function renderIncidenteDocBulk(idsStr){
    ============================================================ */
 let rondasFilters = { nombre:'', puesto:'', area:'', fechaDesde:turnoVigenteWindow().desde, fechaHasta:turnoVigenteWindow().hasta, orden:'asc', pagina:1, filasPorPagina:5 };
 function renderRondasList(filtro){
-  const base = RONDAS_DATA.filter(r=>r.estado===filtro);
+  const base = RONDAS_DATA.filter(r => filtro === 'por-realizar' ? esPorRealizar(r) : r.estado === filtro);
   const f = rondasFilters;
   const rows = sortByText(base
     .filter(r => !f.nombre || normalize(r.nombre).includes(normalize(f.nombre)))
@@ -5100,7 +5245,7 @@ function renderRondasList(filtro){
         ${paginar(rows, f).map(r=>{
           const nTareas = r.equipos.reduce((s,eq)=>s+eq.tareas.length,0);
           return `<tr>
-          <td><div class="tmain">${r.nombre}</div></td>
+          <td><div class="tmain">${r.nombre}${r.estado === 'extemporanea' ? ` ${badge('error', 'Extemporánea')}` : ''}</div></td>
           <td>${r.area}</td><td>${r.puesto}</td><td>${r.fecha}</td><td>${r.equipos.length}</td><td>${nTareas}</td>
           <td><div class="rv-icon-actions">
             ${rvIconBtn(ICONS.edit, filtro==='por-realizar'?'Documentar':'Continuar', `data-confirm-ronda="${r.id}"`)}
@@ -5384,7 +5529,7 @@ function renderRondaDoc(rondaId){
     const puedeCortar = r.estado !== 'cortada';
     inner += stickyFooter(`${puedeCortar ? `<button class="btn outline" id="rondaCortar">Cortar</button>` : ''}
       <button class="btn outline" id="rondaGuardar">Guardar</button>
-      <button class="btn primary" id="rondaTerminar">Terminar</button>`, rondaFormError, '', `<span class="ronda-guardado" id="rondaGuardadoEn" aria-live="polite">${rondaGuardadoEn[r.id] ? `Guardado automáticamente · ${rondaGuardadoEn[r.id]}` : 'Los cambios se guardan automáticamente'}</span>`);
+      <button class="btn primary" id="rondaTerminar">Terminar</button>`, rondaFormError, '', `<span class="ronda-guardado" id="rondaGuardadoEn" aria-live="polite">${sinVpn() ? 'Sin conexión · los cambios no se están guardando' : rondaGuardadoEn[r.id] ? `Guardado automáticamente · ${rondaGuardadoEn[r.id]}` : 'Los cambios se guardan automáticamente'}</span>`);
   }
   return fsWrap(inner, 'Volver al listado de rondas', r.estado==='cortada'?'rondasFinalizar':'rondasRealizar', 'white-bg');
 }
@@ -5494,10 +5639,6 @@ function openPlantillaModal(rondaId, detallada){
     <div class="sm-head">
       <button type="button" class="btn outline sm" id="plantillaDescargar">${ICONS.download} Descargar</button>
       <div style="display:flex;align-items:center;gap:4px">
-        <button type="button" class="sm-help-link" id="plantillaAyuda">
-          <svg width="15" height="15" viewBox="0 0 16 16" stroke-width="1.4" fill="none"><circle cx="8" cy="8" r="6.3"/><path d="M6.2 6.3a1.8 1.8 0 0 1 3.5.5c0 1.2-1.7 1.4-1.7 2.6"/><circle cx="8" cy="11.3" r=".5" fill="currentColor" stroke="none"/></svg>
-          Ayuda
-        </button>
         <button type="button" class="sm-close" data-sm-close aria-label="Cerrar">${ICONS.close}</button>
       </div>
     </div>
@@ -5509,9 +5650,8 @@ function openPlantillaModal(rondaId, detallada){
     </div>`;
   document.getElementById('searchModalScrim').classList.add('open');
   box.querySelectorAll('[data-sm-close]').forEach(b => b.addEventListener('click', closeSearchModal));
-  const ayudaBtn = document.getElementById('plantillaAyuda');
-  if (ayudaBtn) ayudaBtn.addEventListener('click', () => showSnackbar('info', 'Ayuda', 'Guía de cómo diligenciar esta plantilla — contenido pendiente de redacción.'));
   const descargarBtn = document.getElementById('plantillaDescargar');
+  if (descargarBtn && sinVpn()) bloquearSinVpn(descargarBtn, 'descargar la plantilla');   // HU-50 RN-8b
   if (descargarBtn) descargarBtn.addEventListener('click', () => {
     /* Trampa clásica pero real: un archivo .xls con marcado HTML dentro, Excel lo abre
        directamente como hoja de cálculo (es justo lo que hace el sistema real al "descargar"
@@ -5898,14 +6038,17 @@ function renderContencionDoc(id){
   return fsWrap(inner, 'Volver al listado de Registro de Contención Primaria', 'registroContencion', 'white-bg');
 }
 
+/* HU-30.2 RN-4 / HU-47 RN-3b: con una responsabilidad minimizada, abrir otra pide confirmar con
+   «Tienes una responsabilidad en curso», haya o no cambios sin guardar. Es el ÚNICO modal: no se muestra
+   también «Tienes cambios sin guardar» (panelGuard), ni antes ni después. */
+function confirmarMinimizada(fn){
+  const t = (document.getElementById('rpTitle') || {}).textContent || 'una responsabilidad';
+  openConfirmAction('Tienes una responsabilidad en curso', `<p>Tienes <strong>${esc(t)}</strong> minimizada${panelDirty ? ' con cambios sin guardar' : ''}.</p><p>Si abres otra, se descartará lo que no hayas guardado. Para seguir con ella usa «Cancelar» y luego «Continuar» en la barra.</p>`, 'Descartar y abrir', () => { panelMin = false; panelDirty = false; document.body.classList.remove('rp-min'); fn(); });
+}
 function openPopup(key){
   if (!key) return;
   /* Hay una responsabilidad minimizada: no se abre otra encima sin decidir qué hacer con la que está en curso. */
-  if (panelMin && isPanelKey(key) && key !== currentView.key) {
-    const t = (document.getElementById('rpTitle') || {}).textContent || 'una responsabilidad';
-    openConfirmAction('Tienes una responsabilidad en curso', `<p>Tienes <strong>${esc(t)}</strong> minimizada${panelDirty ? ' con cambios sin guardar' : ''}.</p><p>Si abres otra, se descartará lo que no hayas guardado. Para seguir con ella usa «Cancelar» y luego «Continuar» en la barra.</p>`, 'Descartar y abrir', () => { panelMin = false; panelDirty = false; document.body.classList.remove('rp-min'); openPopup(key); });
-    return;
-  }
+  if (panelMin && isPanelKey(key) && key !== currentView.key) { confirmarMinimizada(() => openPopup(key)); return; }
   const desdeTablero = !isScreenView();
   if (!isPanelKey(key) && desdeTablero) dashScrollY = window.scrollY;
   currentView = { type:'popup', key };
@@ -5914,7 +6057,6 @@ function openPopup(key){
 }
 
 function renderPopupView(key){
-  if (key.startsWith('analoper:')) return renderAnaloperModalFull(key.split(':')[1]);
   if (key === 'entregaTurno') return renderEntregaTurnoList();
   // "Entrega de turno por revisar" es exclusiva del supervisor; otro rol cae a "por documentar".
   if (key === 'entregaTurnoRevisar') return currentRoleKey === 'supervisor' ? renderEntregaTurnoRevisarList() : renderEntregaTurnoList();
@@ -6048,7 +6190,7 @@ function respLiveBadge(r){
     return n ? { cls:r.cls, badge:r.badge, s: plural(n,'incidente','incidentes') } : { cls:'success', badge:'Completado', s:'Sin pendientes' };
   }
   if (k === 'rondasRealizar' || k === 'rondasFinalizar') {
-    const n = RONDAS_DATA.filter(x => x.estado === (k === 'rondasRealizar' ? 'por-realizar' : 'cortada') && enMiArea(x.area) && misPuestosDelRol().includes(x.puesto)).length;
+    const n = RONDAS_DATA.filter(x => (k === 'rondasRealizar' ? esPorRealizar(x) : x.estado === 'cortada') && enMiArea(x.area) && misPuestosDelRol().includes(x.puesto)).length;
     return n ? { cls: r.cls, badge: r.badge, s: plural(n,'ronda','rondas') } : { cls:'success', badge:'Completado', s:'Sin rondas' };
   }
   return { cls:r.cls, badge:r.badge, s:r.s };
@@ -6322,6 +6464,10 @@ function renderRespPanel(){
       </div>
     </div>`;
   aside.setAttribute('aria-labelledby', 'rpTitle');
+  /* HU-50 RN-2 / RN-8a: sin VPN, aviso persistente rojo arriba del listado o del formulario (sin botón de cerrar). */
+  if (conflictoLectura && conflictoLectura.key !== key) conflictoLectura = null;
+  if (conflictoLectura && currentSimState === 'conflicto-edicion') aplicarConflictoLectura(aside, body, foot);
+  if (sinVpn()) { aside.querySelector('.rp-head').insertAdjacentHTML('afterend', `<div class="rp-vpn-alert">${sinVpnAvisoHtml()}</div>`); aplicarSinVpnPanel(aside); }
 
   /* Scroll interno: se conserva al re-pintar el mismo registro; arriba al cambiar de registro. */
   aside.querySelectorAll('[data-rp-scroll]').forEach(el => {
@@ -6393,6 +6539,55 @@ function renderRoleMenu(){
     </button>`).join('');
 }
 
+/* ===== Carga del tablero (HU-43 RN-5..RN-7) =====
+   Mientras carga, cada bloque (indicadores, tarjetas, tablas, gráfica de tendencia, Analoper) muestra la Animación de carga
+   de Rama en lugar de su contenido y «Actualizar» queda deshabilitado hasta que todos terminan.
+   - Estado simulado «Cargando»: todos los bloques quedan con la Animación de carga.
+   - «Actualizar»: cada bloque vuelve por separado, en cuanto «llegan» sus datos; luego se habilita «Actualizar».
+   - La actualización automática (HU-03) NO muestra la Animación de carga: los bloques conservan sus datos a la vista. */
+let dashRefreshing = false;
+function tableroCargando(){ return currentSimState === 'cargando' || dashRefreshing; }
+const CARGA_BLOCKS = '#app .kpi-card, #app .plant-card, #app .metric-card, #app .tbl-card, #app .hl-card';
+const RAMA_LOADING_ICON = "<g><path d=\"M10.9125 16.815C10.665 16.815 10.4325 16.65 10.365 16.395C10.2825 16.095 10.4625 15.7875 10.77 15.705C13.815 14.9025 15.9375 12.1425 15.9375 8.9925C15.9375 5.1675 12.825 2.055 9 2.055C5.7525 2.055 3.6225 3.9525 2.625 5.1H4.83C5.1375 5.1 5.3925 5.355 5.3925 5.6625C5.3925 5.97 5.145 6.2325 4.83 6.2325H1.5075C1.47 6.2325 1.4025 6.225 1.35 6.21C1.2825 6.1875 1.2225 6.1575 1.17 6.12C1.1025 6.075 1.05 6.015 1.0125 5.9475C0.975 5.88 0.945 5.7975 0.9375 5.715C0.9375 5.6925 0.9375 5.6775 0.9375 5.655V2.25C0.9375 1.9425 1.1925 1.6875 1.5 1.6875C1.8075 1.6875 2.0625 1.9425 2.0625 2.25V4.0425C3.285 2.73 5.5875 0.9375 9 0.9375C13.4475 0.9375 17.0625 4.5525 17.0625 9C17.0625 12.66 14.595 15.87 11.055 16.8C11.01 16.8075 10.9575 16.815 10.9125 16.815Z\" fill=\"currentColor\"/><path d=\"M8.4675 17.0475C8.4525 17.0475 8.4375 17.04 8.43 17.04C7.62 16.9875 6.825 16.8075 6.075 16.515C5.8575 16.4325 5.7075 16.215 5.715 15.9825C5.715 15.915 5.73 15.8475 5.7525 15.7875C5.865 15.5025 6.2025 15.36 6.48 15.465C7.1325 15.72 7.815 15.87 8.505 15.9225C8.7975 15.9375 9.03 16.1925 9.03 16.4925L9.0225 16.5225C9.0075 16.815 8.76 17.0475 8.4675 17.0475ZM4.335 15.435C4.2075 15.435 4.0875 15.39 3.9825 15.315C3.3525 14.805 2.7975 14.2125 2.3475 13.5525C2.28 13.455 2.2425 13.35 2.2425 13.2375C2.2425 13.05 2.3325 12.8775 2.49 12.7725C2.7375 12.6 3.0975 12.6675 3.27 12.9075C3.27 12.915 3.27 12.915 3.27 12.915C3.2775 12.9225 3.285 12.9375 3.2925 12.945C3.6825 13.5075 4.155 14.01 4.6875 14.43C4.815 14.535 4.8975 14.6925 4.8975 14.865C4.8975 14.9925 4.86 15.12 4.7775 15.225C4.665 15.36 4.5075 15.435 4.335 15.435ZM1.83 11.775C1.5825 11.775 1.365 11.6175 1.2975 11.385C1.0575 10.6125 0.9375 9.81 0.9375 9V8.9925C0.945 8.685 1.1925 8.4375 1.5 8.4375C1.8075 8.4375 2.0625 8.6925 2.0625 9C2.0625 9.705 2.1675 10.395 2.37 11.0475C2.385 11.1075 2.3925 11.16 2.3925 11.22C2.3925 11.46 2.235 11.6775 1.995 11.7525C1.9425 11.7675 1.89 11.775 1.83 11.775Z\" fill=\"url(#paint0_linear_0_87)\"/><g opacity=\"0\"></g></g><defs><linearGradient id=\"paint0_linear_0_87\" x1=\"4.98375\" y1=\"17.0475\" x2=\"4.98375\" y2=\"8.4375\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"currentColor\"/><stop offset=\"0.860577\" stop-color=\"#FBFEFF\" stop-opacity=\"0\"/></linearGradient></defs>";
+let ramaLoadingN = 0;
+/* Marcado de <rama-loading> (texto por defecto «Cargando»; los puntos los pone la animación). */
+function ramaLoadingHtml(label){
+  const id = 'rlg' + (++ramaLoadingN);
+  return '<span class="rama-loading" role="status"><span class="rama-icon ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">' + RAMA_LOADING_ICON.replace(/paint0_linear_0_87/g, id) + '</svg></span><span class="text">' + esc(label || 'Cargando') + '<span class="dots" aria-hidden="true"></span></span></span>';
+}
+function bloquesDelTablero(){
+  const all = [...document.querySelectorAll(CARGA_BLOCKS)];
+  return all.filter(el => !all.some(o => o !== el && o.contains(el)));   // solo el bloque exterior
+}
+function aplicarCargaTablero(){
+  const blocks = bloquesDelTablero();
+  blocks.forEach(el => {
+    if (el.classList.contains('blk-loading')) return;
+    el.classList.add('blk-loading'); el.setAttribute('aria-busy', 'true');
+    el.insertAdjacentHTML('beforeend', '<div class="blk-loading-overlay">' + ramaLoadingHtml() + '</div>');
+  });
+  return blocks;
+}
+function quitarCarga(el){
+  el.classList.remove('blk-loading'); el.removeAttribute('aria-busy');
+  const ov = el.querySelector(':scope > .blk-loading-overlay'); if (ov) ov.remove();
+}
+function actualizarTablero(){
+  if (tableroCargando()) return;
+  dashRefreshing = true;
+  renderApp();
+  const blocks = bloquesDelTablero();
+  let pendientes = blocks.length;
+  const fin = () => {
+    dashRefreshing = false;
+    if (currentSimState === 'cargando') return;
+    document.querySelectorAll('#app .blk-loading').forEach(quitarCarga);
+    const b = document.querySelector('#app .dh-upd-btn'); if (b) { b.disabled = false; b.removeAttribute('aria-disabled'); }
+  };
+  if (!pendientes) { fin(); return; }
+  blocks.forEach((el, i) => setTimeout(() => { quitarCarga(el); if (--pendientes === 0) fin(); }, 400 + ((i * 7) % 11) * 120));
+}
+
 function renderApp(){
   const role = ROLES[currentRoleKey];
   document.getElementById('avatarInitials').textContent = role.initials;
@@ -6416,6 +6611,7 @@ function renderApp(){
   }
   app.innerHTML = `<div class="page">${renderDashboard()}</div>`;
   document.body.classList.add('white-screen');
+  if (tableroCargando() && currentSimState !== 'error-global') aplicarCargaTablero();
   renderRespPanel();
   if (anchorSel && currentView.type === 'popup') { const sel = document.querySelector(anchorSel); if (sel) sel.classList.add('is-selected'); }
   wireInteractions();
@@ -6430,6 +6626,7 @@ function renderApp(){
 }
 
 function wireInteractions(){
+  document.querySelectorAll('#app .dh-upd-btn').forEach(b => b.addEventListener('click', actualizarTablero));
   document.querySelectorAll('[data-popup]').forEach(el => {
     const key = el.getAttribute('data-popup');
     if (!key) return;
@@ -6448,8 +6645,11 @@ function wireInteractions(){
           const desdeRevisar = currentView.key === 'entregaTurnoRevisar' || (String(currentView.key||'').startsWith('entregaTurnoDoc:') && entregaDocOrigen === 'entregaTurnoRevisar');
           entregaDocOrigen = desdeRevisar ? 'entregaTurnoRevisar' : 'entregaTurno';
         }
+        const ocupadoPor = conflictoEdicionDe(key);   // HU-46 RN-5: directriz, NCR/incidente o fuga abierta por otro puesto
+        if (ocupadoPor) { openConflictoEdicion(ocupadoPor, key, true); return; }
         openPopup(key);
       };
+      if (panelMin && currentView.type === 'popup' && isPanelKey(key) && key !== currentView.key) { confirmarMinimizada(go); return; }   // un solo modal
       if (currentView.type === 'popup' && panelDirty) panelGuard(go); else go();
     });
   });
@@ -6486,14 +6686,12 @@ function wireInteractions(){
       const r = RONDAS_DATA.find(x => x.nombre === b.getAttribute('data-continuar-ronda'));
       if (!r) return;
       const go = () => { panelOriginKey = null; openRondaConfirm(r.id); };   // mismo flujo que "Continuar" del listado
+      if (panelMin && currentView.type === 'popup') { confirmarMinimizada(go); return; }   // un solo modal (HU-30.2 RN-4)
       if (currentView.type === 'popup' && panelDirty) panelGuard(go); else go();
     });
   });
   document.querySelectorAll('[data-dismiss-banner]').forEach(el => {
     el.addEventListener('click', () => { const b = el.closest('.doc-readonly-banner'); if (b) b.style.display = 'none'; });
-  });
-  document.querySelectorAll('[data-analoper-tab]').forEach(el => {
-    el.addEventListener('click', () => { analoperActiveTab = el.getAttribute('data-analoper-tab'); renderApp(); currentView = {type:'popup', key:'analoper:'+analoperActiveTab}; renderApp(); });
   });
 
   /* ---- Entrega de turno por revisar ---- */
@@ -6753,10 +6951,6 @@ function wireInteractions(){
     h.addEventListener('click', tg);
     h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } });
   });
-  const directrizAyuda = document.getElementById('directrizAyuda');
-  if (directrizAyuda) directrizAyuda.addEventListener('click', () => {
-    showSnackbar('info', 'Ayuda', 'Esto abriría los manuales de usuario de REVO — no disponible en este wireframe.');
-  });
   wireSortExport('dirDoc', directricesDocFilters, 'las directrices por documentar');
   wirePaginator('dirDoc', directricesDocFilters);
   wirePillDropdown('dirDocArea', 'area', 'directricesDocumentar');
@@ -6947,6 +7141,9 @@ function wireInteractions(){
   if (incDocMasivo) incDocMasivo.addEventListener('click', () => {
     if (!incidentesSeleccionados.size) return;
     const ids = Array.from(incidentesSeleccionados).join(',');
+    const keyDoc = incidentesSeleccionados.size === 1 ? 'incidenteDoc:' + ids : 'incidenteDocBulk:' + ids;
+    const ocupadoPor = conflictoEdicionDe(keyDoc);   // HU-46 RN-5: «Documentar ({n})»
+    if (ocupadoPor) { openConflictoEdicion(ocupadoPor, keyDoc, true); return; }
     /* Con uno solo seleccionado se abre el formulario individual: así incluye «Crear o documentar una acción asociada». */
     currentView = { type:'popup', key: incidentesSeleccionados.size === 1 ? 'incidenteDoc:' + ids : 'incidenteDocBulk:' + ids };
     renderApp();
@@ -7048,6 +7245,8 @@ function wireInteractions(){
   const rondaAutoguardar = () => {
     const r = rondaRowFromView(); if (!r || r.estado === 'finalizada') return;
     syncRondaFromDOM(r);
+    /* HU-50 RN-3: sin VPN el autoguardado no guarda y no cambia la hora del último guardado. */
+    if (sinVpn()) { const el = document.getElementById('rondaGuardadoEn'); if (el) el.textContent = 'Sin conexión · los cambios no se están guardando'; return; }
     if (!r.iniciada) r.iniciada = nowStamp();
     const d = new Date(); rondaGuardadoEn[r.id] = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     const el = document.getElementById('rondaGuardadoEn'); if (el) el.textContent = `Guardado automáticamente · ${rondaGuardadoEn[r.id]}`;
@@ -7163,6 +7362,7 @@ function wireInteractions(){
     `, 'Terminar ronda', () => {
       syncRondaFromDOM(r);
       if (!r.iniciada) r.iniciada = nowStamp();
+      if (r.estado === 'extemporanea') r.extemporanea = true;   // HU-38.3 RN-10: queda registrada como extemporánea
       r.estado = 'finalizada';
       currentView = { type:'popup', key: 'rondasRealizar' };
       renderApp();
@@ -7482,7 +7682,7 @@ document.addEventListener('scroll', hideGlobalTooltip, true);
 document.addEventListener('click', hideGlobalTooltip, true);
 /* Ícono de información de un campo: también se abre con clic o con el teclado (foco). */
 document.addEventListener('click', (e) => { const b = e.target.closest('.fld-info-btn'); if (b) showGlobalTooltip(b); });
-document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.fld-info-btn'); if (b) showGlobalTooltip(b); });
+document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.fld-info-btn, .vpn-off-wrap'); if (b) showGlobalTooltip(b); });
 document.addEventListener('focusout', (e) => { if (e.target.closest && e.target.closest('.fld-info-btn')) hideGlobalTooltip(); });
 
 
@@ -7605,7 +7805,7 @@ function iaSugerenciaTopico(r, d){
   const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   if (top.fuente === 'cumplimiento') {
     const rondas = RONDAS_DATA.filter(x => iaEnArea(x.area, r.area));
-    const cort = rondas.filter(x => x.estado === 'cortada'), porReal = rondas.filter(x => x.estado === 'por-realizar');
+    const cort = rondas.filter(x => x.estado === 'cortada'), porReal = rondas.filter(esPorRealizar);
     const entregas = ENTREGA_TURNO_ROWS.filter(x => iaEnArea(x.area, r.area) && (x.estado === 'por-aceptar' || x.estado === 'pendiente') && !x.aceptadoAuto);
     const ao = tb.analoper.slice(0, 3);
     if (!cort.length && !porReal.length && !entregas.length && !ao.length) return null;
@@ -7802,7 +8002,7 @@ function iaEntregaDraft(row, key){
     fuentes = incs.slice(0, 2).map(iaIncChip).concat(fugas.map(f => ({ clase:'LOPC', nombre:f.nombre, descripcion:f.equipoTag })));
   }
   if (key === 'novedadesOperacional') {
-    const fin = rondas.filter(x => x.estado === 'finalizada').length, cort = rondas.filter(x => x.estado === 'cortada'), por = rondas.filter(x => x.estado === 'por-realizar').length;
+    const fin = rondas.filter(x => x.estado === 'finalizada').length, cort = rondas.filter(x => x.estado === 'cortada'), por = rondas.filter(esPorRealizar).length;
     html = `<p>Rondas del turno: ${fin} finalizada${fin === 1 ? '' : 's'}, ${cort.length} cortada${cort.length === 1 ? '' : 's'}${cort.length ? ` (${esc(cort.map(x => x.nombre).join(', '))})` : ''}, ${por} por realizar.</p>`;
     fuentes = cort.slice(0, 2).map(x => ({ clase:'Ronda', nombre:x.nombre, descripcion:x.turno }));
   }
@@ -8260,7 +8460,9 @@ function cmNormalizar(){
         b.style.marginRight = '';
       });
       const peso = (b) => b.classList.contains('rb-btn--filled') ? 2 : b.classList.contains('rb-btn--outlined') ? 1 : 0;
-      const actual = [...acts.querySelectorAll('button')], ordenado = [...actual].sort((a, b) => peso(a) - peso(b));
+      /* Se ordenan los hijos de la botonera: un botón deshabilitado sin VPN va dentro de su contenedor con Tooltip (.vpn-off-wrap). */
+      const btnDe = (x) => x.matches('button') ? x : (x.querySelector('button') || x);
+      const actual = [...acts.children], ordenado = [...actual].sort((a, b) => peso(btnDe(a)) - peso(btnDe(b)));
       if (ordenado.some((x, k) => x !== actual[k])) ordenado.forEach(x => acts.appendChild(x));   // solo si el orden está mal (evita bucles del observador)
       const n = acts.querySelectorAll('button').length, largo = [...acts.querySelectorAll('button')].reduce((t, b) => t + b.textContent.trim().length, 0);
       box.classList.toggle('cm-wide', n >= 3 && largo <= 48);
