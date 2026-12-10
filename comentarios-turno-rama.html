@@ -264,6 +264,94 @@ html[data-theme="ecopetrol"] rama-search-input .folder-ic { color: var(--rama-pr
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();
 })();
 </script>
+<style id="rama-pia-ayuda">
+/* PIA (chat con IA · MVP 2) en la barra superior y botón flotante de Ayuda: igual que en el Dashboard de gestión (wireframe-dashboard-gestion-roles.html).
+   PIA = Rama Buttons Ghost con la imagen de PIA (65 × 28), justo antes del separador y del usuario. Ayuda = Rama Buttons Filled XL redondo, abajo a la derecha, fijo al desplazar. */
+.pia-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 12px; flex: none; border: 0; border-radius: var(--rama-radius-small, 8px);
+  background: transparent; cursor: pointer; }
+.pia-btn:hover { background: var(--rama-primary-50, #e6f2ef); }
+.pia-btn:active { background: var(--rama-primary-100, #cce5df); }
+.pia-btn:focus-visible { outline: 2px solid var(--rama-primary-400, #004236); outline-offset: 2px; }
+.pia-btn img { display: block; width: 65px; height: 28px; }
+/* La barra se aprieta un poco para que quepa PIA sin perder enlaces */
+header.bar:has(> .pia-btn), .bar:has(> .pia-btn) { gap: 12px; }
+@media (max-width: 1599px) { .bar:has(> .pia-btn) { gap: 8px; } .bar:has(> .pia-btn) nav.links { gap: 8px; } }
+@media (max-width: 1365px) { .bar:has(> .pia-btn) nav.links { gap: 4px; } }
+.ayuda-fab { position: fixed; right: 24px; bottom: 24px; z-index: 46; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--rama-primary-300, #337a6b); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(8, 14, 40, .16); transition: background .15s ease; }
+.ayuda-fab svg { width: 28px; height: 28px; }
+.ayuda-fab:hover { background: var(--rama-primary-400, #004236); }
+.ayuda-fab:focus-visible { outline: 2px solid var(--rama-primary-400, #004236); outline-offset: 3px; }
+@media (max-width: 767px) { .ayuda-fab { width: 48px; height: 48px; right: 16px; bottom: 16px; } .ayuda-fab svg { width: 24px; height: 24px; } }
+@media (prefers-reduced-motion: reduce) { .ayuda-fab { transition: none; } }
+/* Si hay un modal o un panel abierto encima, el botón queda debajo (z-index menor que los overlays) */
+/* Tooltip de Rama («Tooltip plain»): Neutral/50, borde 1 px Text/Complementary, relleno 4/6, Regular 12/16 Text/Muted; sin radio, sombra ni flecha; 4 px del disparador */
+.pia-tip { position: fixed; top: 0; left: 0; z-index: 9999; box-sizing: border-box; padding: 4px 6px; border-radius: 0; background: #fafaf9; border: 1px solid #6c6c6c;
+  color: #656d76; font: 400 12px/16px 'Inter', system-ui, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.pia-tip.on { opacity: 1; visibility: visible; }
+/* Aviso al hacer clic: Rama Alerts Information (large), arriba al centro bajo la barra superior */
+.pia-toast { position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; gap: 12px; align-items: flex-start; box-sizing: border-box;
+  width: min(520px, calc(100vw - 32px)); padding: 16px 20px; border-radius: var(--rama-radius-small, 8px); background: #e0f5fc; border: 1px solid #04b5eb;
+  color: #1b1f24; font: 400 14px/20px 'Inter', system-ui, sans-serif; box-shadow: 0 4px 12px rgba(8, 14, 40, .12); }
+.pia-toast[hidden] { display: none; }
+.pia-toast .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #0076c0; color: #fff; display: inline-flex; align-items: center; justify-content: center; font: 700 14px/1 'Inter', sans-serif; }
+.pia-toast .t { margin: 0 0 2px; font-weight: 600; font-size: 16px; line-height: 24px; }
+.pia-toast .x { margin-left: auto; flex: none; border: 0; background: transparent; cursor: pointer; color: #656d76; font-size: 18px; line-height: 1; padding: 2px; }
+</style>
+<script id="rama-pia-ayuda-js">
+/* PIA (chat con IA · MVP 2) en la barra superior y botón flotante de Ayuda, igual que en el Dashboard de gestión. Lo pone aplicar.py en todas las pantallas generadas.
+   PIA va justo antes del separador y del usuario; la Ayuda, abajo a la derecha y fija al desplazar. En el prototipo ninguno abre nada: solo muestran un aviso. */
+(function () {
+  var IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAAAcCAYAAAA+59JsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAA61JREFUeAHtV01O20AU/maS0KqIyizYe4lKoO4JSBZdAxukrEjaA4SegOQEhQNUCatUqAtYs8DcwCoUsat7gTaLVIogzvS98Q9JsJ0q0LLxJ1ljzzy/GX/zvTfPQIYMGTJkyJAhBiJ19MvnM7Jw4alzeLBRqbhJpgolEyiUgOE64H0QsLvh2PKyZRYKKCW+q+D2enBc1+mO9heLVkkImGnvXV46NlKwumpVub29hX197bhxNvk0BzTLD+KpCskXmBSb+s7R6++jVusqvK36Hy1LZGwyFWRvjxKgJ8nDVAKtxHloKxZewl1Zsw6+fXX2o+klyD92Epcn0abGThp/RQSE8+YL2q4cZyeRBnVvglJ01+mY/ocTQbqNcIJEd3Bp99qjF3Ue637AJC4+0s5tRvY0f2QLOIEPJ+ob4hwpyAnsRQ8CJVZWnF26EjgERmlSqqlVsPCCwkQZovO+rCqfeORuMlJCkjvB8r1wanFjxTWLFVBX/sKPue/qwmlT0w7GG9RYRNQJ+WhgCviDmVgmWPgbw75ZVfakbboS/Bzg6vtRAqAs2hITc+KMiGjT5x36Lyia8NTBDBhIhGFg4TEQqIAU0xz6YQPKL1XLsoxJUznVGecAoWpjBERjIRHvGgERNmZEfhAlwC4eCE7ELH9WAavpynGcMLQHQ+xO2k8nodffxQ05mCQgxBgRXhMzQJ8C0k9gJNljPBC5gq8CCoPDkXWGa6tPqiE/zaEyahD9Dge0oZN/rBEM5HKGaO24qNnJzjg5rVkq3oWfOD2BmYgMwSpg2fP9IAgDBh+lxVXL5jUEamiEY9OVMI9NtVTZw40q65phEtw3lGUU6KhceNbAbOAQaP6WeHPtxJ/lf4tQBSx/DjFWWXjRWu3AbEwNU5UAzqhUCRERED+PtiCHFBYwgjFXkzOndugkaUBIl3p3E33Rwiizl/GPEKhgM1hbSV/xMG48bdfmh+lKCGsDhapa3N7Qu847FxEgiSTVCGxMtFoGngi5Of1hBoeVToRxV1BvSIF6+F6qEtTpPSYbRATEr6MyPK87RkCI+ecRw/8bkmsBaj2JclJYcRhQTvjOtxwinCvSlSDulazM5qJa2nbxvN+F8hYRMHu3EvU45zyByug2J9IgmYYF2V7Yt/LaikpxXSJTccS7nZZX6LTk/HOgH4JaIj0nDPUP1gH42KIfHLE1eobrws+Pfy6hc6QaKTeIhXU8AbhE1seOmn665KkwIzXU00rpDBkyZMiQIQP+AHP4kU4JYiKoAAAAAElFTkSuQmCC';
+  var SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 22.321C7.719 22.321 7.43 22.258 7.17 22.131C6.599 21.815 6.249 21.183 6.249 20.55V19.158C3.23 18.842 1.25 16.628 1.25 13.465V7.456C1.25 3.977 3.559 1.7 7 1.7H16.999C20.439 1.7 22.749 3.977 22.749 7.456V13.465C22.749 16.881 20.439 19.158 16.999 19.158H13.23L8.969 22.005C8.68 22.195 8.339 22.321 8 22.321ZM7 3.155C4.419 3.155 2.75 4.863 2.75 7.456V13.402C2.75 15.996 4.419 17.704 7 17.704C7.409 17.704 7.75 18.02 7.75 18.399V20.55C7.75 20.676 7.83 20.74 7.879 20.803C7.929 20.803 8.029 20.866 8.139 20.74L12.589 17.83C12.71 17.704 12.859 17.704 13.009 17.704H17.01C19.59 17.704 21.26 15.996 21.26 13.402V7.456C21.26 4.863 19.59 3.155 17.01 3.155H7Z" fill="currentColor"/><path d="M11.999 12.137C11.589 12.137 11.249 11.758 11.249 11.378V11.125C11.249 9.987 12.099 9.417 12.419 9.227C12.789 8.974 12.909 8.785 12.909 8.532C12.909 8.026 12.5 7.583 11.999 7.583C11.5 7.583 11.09 8.026 11.09 8.532C11.09 8.911 10.749 9.291 10.339 9.291C9.93 9.291 9.589 8.911 9.589 8.532C9.589 7.203 10.67 6.128 11.999 6.128C13.329 6.128 14.409 7.203 14.409 8.532C14.409 9.67 13.569 10.24 13.259 10.429C12.87 10.682 12.749 10.872 12.749 11.125V11.378C12.749 11.758 12.409 12.137 11.999 12.137Z" fill="currentColor"/><path d="M11.999 14.604C11.579 14.604 11.25 14.288 11.25 13.845C11.25 13.465 11.589 13.086 11.999 13.086C12.41 13.086 12.749 13.465 12.749 13.845C12.749 14.288 12.419 14.604 11.999 14.604Z" fill="currentColor"/></svg>';
+  var tip, toast, tTimer;
+  function tooltip(el, texto, lado) {
+    function show() {
+      if (!tip) { tip = document.createElement('div'); tip.className = 'pia-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+      tip.textContent = texto; tip.classList.add('on');
+      var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, x, y;
+      if (lado === 'izq') { x = r.left - w - 4; y = r.top + (r.height - h) / 2; }
+      else { x = r.left + (r.width - w) / 2; y = r.bottom + 4; }
+      tip.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; tip.style.top = y + 'px';
+    }
+    function hide() { if (tip) tip.classList.remove('on'); }
+    el.addEventListener('mouseenter', show); el.addEventListener('focus', show);
+    el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide);
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  }
+  function aviso(titulo, texto) {
+    if (!toast) {
+      toast = document.createElement('div'); toast.className = 'pia-toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
+      toast.innerHTML = '<span class="ic" aria-hidden="true">i</span><div><p class="t"></p><span class="d"></span></div><button type="button" class="x" aria-label="Cerrar">\u00d7</button>';
+      toast.querySelector('.x').onclick = function () { toast.hidden = true; };
+      document.body.appendChild(toast);
+    }
+    toast.querySelector('.t').textContent = titulo; toast.querySelector('.d').textContent = texto; toast.hidden = false;
+    clearTimeout(tTimer); tTimer = setTimeout(function () { toast.hidden = true; }, 5000);
+  }
+  function poner() {
+    document.querySelectorAll('rama-topbar-legacy .bar > .divider, header.rv-topbar .bar > .divider').forEach(function (div) {
+      if (div.parentNode.querySelector(':scope > .pia-btn')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pia-btn'; b.setAttribute('aria-label', 'PIA, chat con IA (MVP 2)');
+      b.innerHTML = '<img src="' + IMG + '" alt="" width="65" height="28">';
+      b.addEventListener('click', function () { aviso('PIA', 'Esto abriría el chat con IA (MVP 2) — no disponible en este prototipo.'); });
+      tooltip(b, 'Chat con IA \u00b7 MVP 2');
+      div.parentNode.insertBefore(b, div);
+    });
+    if (!document.querySelector('.ayuda-fab') && document.body) {
+      var f = document.createElement('button');
+      f.type = 'button'; f.className = 'ayuda-fab'; f.setAttribute('aria-label', 'Ayuda'); f.innerHTML = SVG;
+      f.addEventListener('click', function () { aviso('Ayuda', 'Esto abriría los manuales de usuario de REVO — no disponible en este prototipo.'); });
+      tooltip(f, 'Ayuda', 'izq');
+      document.body.appendChild(f);
+    }
+  }
+  function iniciar() { poner(); new MutationObserver(poner).observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+</script>
 </head>
 <body>
   <app-comentarios></app-comentarios>
