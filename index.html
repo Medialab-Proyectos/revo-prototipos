@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prototipos navegables · REVO</title>
+<style>
+  :root { --verde: #004236; --verde-2: #337a6b; --fondo: #f4f7f6; --borde: #d9e3e0; --texto: #1f2a27; --suave: #5b6b66; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texto); background: var(--fondo); }
+  header { background: var(--verde); color: #fff; padding: 32px 24px; }
+  header .marco, main { max-width: 1040px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 0; opacity: .85; }
+  main { padding: 32px 24px 48px; }
+  h2 { font-size: 18px; color: var(--verde); margin: 32px 0 12px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  a.tarjeta { display: block; background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 16px; text-decoration: none; color: inherit; }
+  a.tarjeta:hover { border-color: var(--verde-2); box-shadow: 0 2px 8px rgba(0,66,54,.12); }
+  a.tarjeta strong { display: block; color: var(--verde); margin-bottom: 4px; }
+  a.tarjeta span { font-size: 14px; color: var(--suave); }
+  footer { max-width: 1040px; margin: 0 auto; padding: 0 24px 32px; font-size: 13px; color: var(--suave); }
+</style>
+</head>
+<body>
+<header><div class="marco">
+  <h1>REVO · Prototipos navegables</h1>
+  <p>Prototipos HTML de referencia de comportamiento: estados, mensajes e interacción. Los datos son de ejemplo.</p>
+</div></header>
+<main>
+  <h2>Dashboard de gestión</h2>
+  <div class="rejilla">
+    <a class="tarjeta" href="wireframe-dashboard-gestion-roles.html"><strong>Dashboard de gestión y Mis responsabilidades</strong><span>Tablero por rol con el selector de rol</span></a>
+  </div>
+
+  <h2>Análisis operacional</h2>
+  <div class="rejilla">
+    <a class="tarjeta" href="Analoper-rama.html"><strong>Análisis operacional</strong><span>Sesiones, agenda, acciones y actas</span></a>
+  </div>
+
+  <h2>Módulo de reportes</h2>
+  <div class="rejilla">
+    <a class="tarjeta" href="Modulo%20de%20reportes.html"><strong>Módulo de reportes</strong><span>Operación estructurada por nivel</span></a>
+    <a class="tarjeta" href="Reporte.html"><strong>Reporte por mapa</strong><span>Navegación por niveles desde el mapa</span></a>
+  </div>
+
+  <h2>Reportes antiguos</h2>
+  <div class="rejilla">
+    <a class="tarjeta" href="tendencia-tareas-rama.html"><strong>Cifras de tareas</strong><span>Tendencia de una tarea</span></a>
+    <a class="tarjeta" href="cifras-tareas-estado-rama.html"><strong>Cifras de tareas de estado</strong><span>Tendencia de tareas de estado</span></a>
+    <a class="tarjeta" href="estadisticas-equipos-rama.html"><strong>Estadísticas de equipos</strong><span>Tendencia por equipo</span></a>
+    <a class="tarjeta" href="ncr-incidentes-rama.html"><strong>Ncr-Incidentes</strong><span>Listado con estados y documento</span></a>
+    <a class="tarjeta" href="rondas-digitadas-nuevo-rama.html"><strong>Rondas digitadas</strong><span>Versión nueva</span></a>
+    <a class="tarjeta" href="rondas-digitadas-rama.html"><strong>Rondas digitadas</strong><span>Versión estática</span></a>
+    <a class="tarjeta" href="disponibilidad-rama.html"><strong>Disponibilidad de equipos</strong><span>Disponibilidad por tipo de equipo</span></a>
+    <a class="tarjeta" href="tareas-por-sistema-rama.html"><strong>Tareas por sistema</strong><span>Inventario de configuración</span></a>
+    <a class="tarjeta" href="entrega-de-turno-rama.html"><strong>Entrega de turno</strong><span>Histórico de entregas</span></a>
+    <a class="tarjeta" href="directrices-rama.html"><strong>Directrices de turno</strong><span>Histórico de directrices</span></a>
+    <a class="tarjeta" href="lectura-directrices-rama.html"><strong>Lectura de directrices de turno</strong><span>Leídas por directriz</span></a>
+    <a class="tarjeta" href="comentarios-turno-rama.html"><strong>Comentarios del turno</strong><span>Un tópico a lo largo de las entregas</span></a>
+    <a class="tarjeta" href="rondas-configuradas-rama.html"><strong>Rondas configuradas</strong><span>Inventario por ronda</span></a>
+    <a class="tarjeta" href="escenarios-configurados-rama.html"><strong>Escenarios configurados</strong><span>Tareas de sensores por corrida</span></a>
+    <a class="tarjeta" href="resumen-operacion-rama.html"><strong>Resumen de operación</strong><span>Siete tablas en pestañas</span></a>
+    <a class="tarjeta" href="malos-actores-rama.html"><strong>Malos actores</strong><span>Ranking de tareas por violaciones</span></a>
+    <a class="tarjeta" href="cifras-equipos-rama.html"><strong>Cifras de equipos</strong><span>Calendario por equipo y por estado</span></a>
+    <a class="tarjeta" href="violaciones-equipo-tarea-rama.html"><strong>Violaciones por equipo y tarea</strong><span>Agrupado por equipo</span></a>
+    <a class="tarjeta" href="lopc-rama.html"><strong>LOPC</strong><span>Reportes personalizados de fugas</span></a>
+  </div>
+</main>
+<footer>Sistema de diseño: <a href="https://rama-storybook.vercel.app">Rama (Storybook)</a></footer>
+</body>
+</html>
