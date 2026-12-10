@@ -2381,35 +2381,37 @@ html[data-theme="ecopetrol"] rama-search-input .folder-ic { color: var(--rama-pr
    PIA = Rama Buttons Ghost con la imagen de PIA (65 × 28), justo antes del separador y del usuario. Ayuda = Rama Buttons Filled XL redondo, abajo a la derecha, fijo al desplazar. */
 .pia-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 12px; flex: none; border: 0; border-radius: var(--rama-radius-small, 8px);
   background: transparent; cursor: pointer; }
-.pia-btn:hover { background: var(--rama-primary-50, #e6f2ef); }
-.pia-btn:active { background: var(--rama-primary-100, #cce5df); }
-.pia-btn:focus-visible { outline: 2px solid var(--rama-primary-400, #004236); outline-offset: 2px; }
+/* Colores = Figma (Rama, modo Ecopetrol): hover y foco Background/Semantic/Primary/Selected */
+.pia-btn:hover, .pia-btn:focus-visible, .pia-btn:active { background: var(--rama-primary-selected, #e6eef8); }
+.pia-btn:focus-visible { outline: none; box-shadow: var(--rama-focus-ring, 0 0 0 3px rgba(51, 122, 107, .15)); }
 .pia-btn img { display: block; width: 65px; height: 28px; }
 /* La barra se aprieta un poco para que quepa PIA sin perder enlaces */
 header.bar:has(> .pia-btn), .bar:has(> .pia-btn) { gap: 12px; }
 @media (max-width: 1599px) { .bar:has(> .pia-btn) { gap: 8px; } .bar:has(> .pia-btn) nav.links { gap: 8px; } }
 @media (max-width: 1365px) { .bar:has(> .pia-btn) nav.links { gap: 4px; } }
 .ayuda-fab { position: fixed; right: 24px; bottom: 24px; z-index: 46; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--rama-primary-300, #337a6b); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  box-shadow: 0 4px 12px rgba(8, 14, 40, .16); transition: background .15s ease; }
+  background: var(--rama-primary-fill-2, #004236); color: var(--rama-text-default-white, #ffffff); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: var(--rama-shadow-large, 0 12px 16px -4px #78849526, 0 4px 6px -2px #78849514); transition: background .15s ease; }
 .ayuda-fab svg { width: 28px; height: 28px; }
-.ayuda-fab:hover { background: var(--rama-primary-400, #004236); }
-.ayuda-fab:focus-visible { outline: 2px solid var(--rama-primary-400, #004236); outline-offset: 3px; }
+/* Colores = Figma (Rama Buttons Filled, modo Ecopetrol): reposo Primary/Fill 2; hover Fill 2 + Colors/Transparencies/White/20; presionado Primary/On fill; foco con el anillo de Rama */
+.ayuda-fab:hover { background: linear-gradient(var(--rama-white-20, rgba(255, 255, 255, .2)), var(--rama-white-20, rgba(255, 255, 255, .2))), var(--rama-primary-fill-2, #004236); }
+.ayuda-fab:active { background: var(--rama-primary-on-fill, #00110f); }
+.ayuda-fab:focus-visible { outline: none; box-shadow: var(--rama-focus-ring, 0 0 0 3px rgba(51, 122, 107, .15)), var(--rama-shadow-large, 0 12px 16px -4px #78849526, 0 4px 6px -2px #78849514); }
 @media (max-width: 767px) { .ayuda-fab { width: 48px; height: 48px; right: 16px; bottom: 16px; } .ayuda-fab svg { width: 24px; height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .ayuda-fab { transition: none; } }
 /* Si hay un modal o un panel abierto encima, el botón queda debajo (z-index menor que los overlays) */
 /* Tooltip de Rama («Tooltip plain»): Neutral/50, borde 1 px Text/Complementary, relleno 4/6, Regular 12/16 Text/Muted; sin radio, sombra ni flecha; 4 px del disparador */
-.pia-tip { position: fixed; top: 0; left: 0; z-index: 9999; box-sizing: border-box; padding: 4px 6px; border-radius: 0; background: #fafaf9; border: 1px solid #6c6c6c;
-  color: #656d76; font: 400 12px/16px 'Inter', system-ui, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.pia-tip { position: fixed; top: 0; left: 0; z-index: 9999; box-sizing: border-box; padding: 4px 6px; border-radius: 0; background: var(--rama-neutral-50, #fafaf9); border: 1px solid var(--rama-text-complementary, #6c6c6c);
+  color: var(--rama-text-muted, #656d76); font: 400 12px/16px 'Inter', system-ui, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
 .pia-tip.on { opacity: 1; visibility: visible; }
-/* Aviso al hacer clic: Rama Alerts Information (large), arriba al centro bajo la barra superior */
+/* Aviso al hacer clic: Rama Alerts Information (large), arriba al centro bajo la barra superior; colores y medidas de Rama (sin borde) */
 .pia-toast { position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; gap: 12px; align-items: flex-start; box-sizing: border-box;
-  width: min(520px, calc(100vw - 32px)); padding: 16px 20px; border-radius: var(--rama-radius-small, 8px); background: #e0f5fc; border: 1px solid #04b5eb;
-  color: #1b1f24; font: 400 14px/20px 'Inter', system-ui, sans-serif; box-shadow: 0 4px 12px rgba(8, 14, 40, .12); }
+  width: min(520px, calc(100vw - 32px)); padding: var(--rama-space-24, 24px); gap: var(--rama-space-24, 24px); border-radius: var(--rama-radius-medium, 12px); background: var(--rama-information-surface, #e6eef8); border: 0;
+  color: var(--rama-text-information, #001737); font: 400 14px/20px var(--rama-font, 'Inter', system-ui, sans-serif); box-shadow: var(--rama-shadow-x-small, 0 1px 2px 0 #e4e5e73d); }
 .pia-toast[hidden] { display: none; }
-.pia-toast .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #0076c0; color: #fff; display: inline-flex; align-items: center; justify-content: center; font: 700 14px/1 'Inter', sans-serif; }
+.pia-toast .ic { flex: none; width: 36px; height: 36px; border-radius: var(--rama-radius-small, 8px); background: var(--rama-information-on-fill, #000d20); color: var(--rama-information-surface, #e6eef8); box-shadow: var(--rama-shadow-small, 6px 6px 10px 0 #7884950d); display: inline-flex; align-items: center; justify-content: center; font: 700 14px/1 'Inter', sans-serif; }
 .pia-toast .t { margin: 0 0 2px; font-weight: 600; font-size: 16px; line-height: 24px; }
-.pia-toast .x { margin-left: auto; flex: none; border: 0; background: transparent; cursor: pointer; color: #656d76; font-size: 18px; line-height: 1; padding: 2px; }
+.pia-toast .x { margin-left: auto; flex: none; border: 0; background: transparent; cursor: pointer; color: var(--rama-text-information, #001737); font-size: 18px; line-height: 1; padding: 2px; }
 </style>
 <script id="rama-pia-ayuda-js">
 /* PIA (chat con IA · MVP 2) en la barra superior y botón flotante de Ayuda, igual que en el Dashboard de gestión. Lo pone aplicar.py en todas las pantallas generadas.

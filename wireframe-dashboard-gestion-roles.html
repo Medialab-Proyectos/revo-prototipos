@@ -933,15 +933,15 @@ html,body{max-width:none;margin:0;overflow-x:clip} /* a todo el ancho de la pant
   /* «Chat con IA» en la barra superior (zona de íconos de la derecha): posición fija y estable,
      no tapa acciones del tablero ni del panel; botón Ghost de Rama con la imagen de PIA */
   .tb-ia{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 12px;flex:none;border:0;border-radius:var(--r-sm);background:transparent;cursor:pointer}
-  .tb-ia:hover{background:var(--primary-bg)}   /* Rama Buttons Ghost: fondo suave solo en hover */
-  .tb-ia:active{background:var(--primary-pill)}
-  .tb-ia:focus-visible{outline:2px solid var(--primary-dark);outline-offset:2px}
+  .tb-ia:hover,.tb-ia:focus-visible{background:var(--rama-primary-selected,#e6eef8)}   /* Rama Buttons Ghost: fondo suave solo en hover */
+  .tb-ia:active{background:var(--rama-primary-selected,#e6eef8)}
+  .tb-ia:focus-visible{outline:none;box-shadow:var(--rama-focus-ring,0 0 0 3px rgba(51,122,107,.15))}
   .tb-ia img{display:block;width:65px;height:28px}
   @media(max-width:1023px){ .tb-ia{margin-left:auto} .tb-ia ~ .tb-avatar-wrap{margin-left:0} }
-  .help-fab{position:fixed;right:var(--s6,24px);bottom:var(--s6,24px);z-index:46;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(8,14,40,.16);transition:background .15s ease,right .2s ease,bottom .2s ease}
+  .help-fab{position:fixed;right:var(--s6,24px);bottom:var(--s6,24px);z-index:46;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--rama-primary-fill-2,#004236);color:var(--rama-text-default-white,#fff);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--rama-shadow-large,0 12px 16px -4px #78849526,0 4px 6px -2px #78849514);transition:background .15s ease,right .2s ease,bottom .2s ease}
   .help-fab svg{width:28px;height:28px}
-  .help-fab:hover{background:var(--primary-dark)}
-  .help-fab:focus-visible{outline:2px solid var(--primary-dark);outline-offset:3px}
+  .help-fab:hover{background:linear-gradient(var(--rama-white-20,rgba(255,255,255,.2)),var(--rama-white-20,rgba(255,255,255,.2))),var(--rama-primary-fill-2,#004236)}.help-fab:active{background:var(--rama-primary-on-fill,#00110f)}
+  .help-fab:focus-visible{outline:none;box-shadow:var(--rama-focus-ring,0 0 0 3px rgba(51,122,107,.15)),var(--rama-shadow-large,0 12px 16px -4px #78849526,0 4px 6px -2px #78849514)}
   @media(min-width:1280px){ body.rp-open .help-fab{right:calc(var(--rp-dock,0px) + var(--s6,24px))} body.rp-open:has(.resp-panel.rp-x) .help-fab{bottom:96px} }
   @media(max-width:1279px){ body.rp-open .help-fab{bottom:96px} }
   @media(max-width:767px){ .help-fab{width:48px;height:48px;right:var(--s4,16px);bottom:var(--s4,16px)} .help-fab svg{width:24px;height:24px} body.rp-open .help-fab{bottom:88px;z-index:61} }
