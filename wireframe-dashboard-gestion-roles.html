@@ -291,17 +291,16 @@
   .rv-icon-btn:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 15%,transparent)}
   .rv-icon-btn.tb-primary{--tb-bg:var(--primary-bg);--tb-fg:var(--primary-dark);--tb-pressed:var(--primary-pill)}
   .rv-icon-btn.tb-edit{--tb-bg:var(--info-bg);--tb-fg:var(--info-text);--tb-pressed:#ccddf1}
-  .global-tooltip{position:fixed;top:0;left:0;background:var(--text-black);color:#fff;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:var(--r-sm);white-space:nowrap;max-width:280px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s;box-shadow:var(--shadow-modal);z-index:9999}
+  /* Tooltip Rama (Figma 7.3 «Tooltip plain»): fondo Neutral/50, borde 1px Text/Complementary, relleno 4/6, Inter Regular 12/16 en Text/Muted; sin radio, sombra ni flecha */
+  .global-tooltip{position:fixed;top:0;left:0;z-index:9999;box-sizing:border-box;padding:4px 6px;border-radius:0;background:#fafaf9;border:1px solid #6c6c6c;color:#656d76;font:400 12px/16px 'Inter',system-ui,sans-serif;white-space:nowrap;max-width:300px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;box-shadow:none}
   .global-tooltip.show{opacity:1;visibility:visible}
+  .global-tooltip::after{content:none}
   /* Tooltip de ayuda de campo (ícono info-circle del Storybook): texto largo con salto de línea */
-  .global-tooltip.wrap{white-space:normal;width:max-content;max-width:260px;font-weight:500;line-height:1.45;text-transform:none;letter-spacing:0}
+  .global-tooltip.wrap{white-space:normal;width:max-content;max-width:300px;text-align:left}
   .fld-info-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;padding:0;border:0;border-radius:50%;background:transparent;color:#04b5eb;cursor:help;vertical-align:middle;text-transform:none}
   .fld-info-btn svg{width:18px;height:18px;display:block}
   .fld-info-btn:hover{color:#005794}
   .fld-info-btn:focus-visible{outline:2px solid #04b5eb;outline-offset:2px;color:#005794}
-  .global-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--text-black)}
-  .global-tooltip.left::after{top:50%;left:100%;transform:translateY(-50%);border-top-color:transparent;border-left-color:var(--text-black)}
-  .global-tooltip.flip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--text-black)}
   .icon-btn-ghost{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:transparent;color:var(--text-subtle);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
   .icon-btn-ghost:hover{background:var(--error-bg);color:var(--error-text)}
   .icon-btn-ghost:disabled{color:var(--text-subtle);opacity:.4;cursor:not-allowed}
@@ -1127,7 +1126,7 @@ html,body{max-width:none;margin:0;overflow-x:clip} /* a todo el ancho de la pant
     <button type="button" class="tb-nav-link">Responsabilidades <svg width="10" height="10" viewBox="0 0 16 16" stroke-width="2" fill="none"><polyline points="4 6 8 10 12 6"/></svg></button>
     <button type="button" class="tb-nav-link">Recursos <svg width="10" height="10" viewBox="0 0 16 16" stroke-width="2" fill="none"><polyline points="4 6 8 10 12 6"/></svg></button>
   </nav>
-  <button type="button" class="tb-ia" id="iaBtn" aria-label="PIA, chat con IA" data-tip="Chat con IA"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAAAcCAYAAAA+59JsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAA61JREFUeAHtV01O20AU/maS0KqIyizYe4lKoO4JSBZdAxukrEjaA4SegOQEhQNUCatUqAtYs8DcwCoUsat7gTaLVIogzvS98Q9JsJ0q0LLxJ1ljzzy/GX/zvTfPQIYMGTJkyJAhBiJ19MvnM7Jw4alzeLBRqbhJpgolEyiUgOE64H0QsLvh2PKyZRYKKCW+q+D2enBc1+mO9heLVkkImGnvXV46NlKwumpVub29hX197bhxNvk0BzTLD+KpCskXmBSb+s7R6++jVusqvK36Hy1LZGwyFWRvjxKgJ8nDVAKtxHloKxZewl1Zsw6+fXX2o+klyD92Epcn0abGThp/RQSE8+YL2q4cZyeRBnVvglJ01+mY/ocTQbqNcIJEd3Bp99qjF3Ue637AJC4+0s5tRvY0f2QLOIEPJ+ob4hwpyAnsRQ8CJVZWnF26EjgERmlSqqlVsPCCwkQZovO+rCqfeORuMlJCkjvB8r1wanFjxTWLFVBX/sKPue/qwmlT0w7GG9RYRNQJ+WhgCviDmVgmWPgbw75ZVfakbboS/Bzg6vtRAqAs2hITc+KMiGjT5x36Lyia8NTBDBhIhGFg4TEQqIAU0xz6YQPKL1XLsoxJUznVGecAoWpjBERjIRHvGgERNmZEfhAlwC4eCE7ELH9WAavpynGcMLQHQ+xO2k8nodffxQ05mCQgxBgRXhMzQJ8C0k9gJNljPBC5gq8CCoPDkXWGa6tPqiE/zaEyahD9Dge0oZN/rBEM5HKGaO24qNnJzjg5rVkq3oWfOD2BmYgMwSpg2fP9IAgDBh+lxVXL5jUEamiEY9OVMI9NtVTZw40q65phEtw3lGUU6KhceNbAbOAQaP6WeHPtxJ/lf4tQBSx/DjFWWXjRWu3AbEwNU5UAzqhUCRERED+PtiCHFBYwgjFXkzOndugkaUBIl3p3E33Rwiizl/GPEKhgM1hbSV/xMG48bdfmh+lKCGsDhapa3N7Qu847FxEgiSTVCGxMtFoGngi5Of1hBoeVToRxV1BvSIF6+F6qEtTpPSYbRATEr6MyPK87RkCI+ecRw/8bkmsBaj2JclJYcRhQTvjOtxwinCvSlSDulazM5qJa2nbxvN+F8hYRMHu3EvU45zyByug2J9IgmYYF2V7Yt/LaikpxXSJTccS7nZZX6LTk/HOgH4JaIj0nDPUP1gH42KIfHLE1eobrws+Pfy6hc6QaKTeIhXU8AbhE1seOmn665KkwIzXU00rpDBkyZMiQIQP+AHP4kU4JYiKoAAAAAElFTkSuQmCC" alt="" width="65" height="28"></button>
+  <button type="button" class="tb-ia" id="iaBtn" aria-label="PIA, chat con IA (MVP 2)" data-tip="Chat con IA · MVP 2"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAAAcCAYAAAA+59JsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAA61JREFUeAHtV01O20AU/maS0KqIyizYe4lKoO4JSBZdAxukrEjaA4SegOQEhQNUCatUqAtYs8DcwCoUsat7gTaLVIogzvS98Q9JsJ0q0LLxJ1ljzzy/GX/zvTfPQIYMGTJkyJAhBiJ19MvnM7Jw4alzeLBRqbhJpgolEyiUgOE64H0QsLvh2PKyZRYKKCW+q+D2enBc1+mO9heLVkkImGnvXV46NlKwumpVub29hX197bhxNvk0BzTLD+KpCskXmBSb+s7R6++jVusqvK36Hy1LZGwyFWRvjxKgJ8nDVAKtxHloKxZewl1Zsw6+fXX2o+klyD92Epcn0abGThp/RQSE8+YL2q4cZyeRBnVvglJ01+mY/ocTQbqNcIJEd3Bp99qjF3Ue637AJC4+0s5tRvY0f2QLOIEPJ+ob4hwpyAnsRQ8CJVZWnF26EjgERmlSqqlVsPCCwkQZovO+rCqfeORuMlJCkjvB8r1wanFjxTWLFVBX/sKPue/qwmlT0w7GG9RYRNQJ+WhgCviDmVgmWPgbw75ZVfakbboS/Bzg6vtRAqAs2hITc+KMiGjT5x36Lyia8NTBDBhIhGFg4TEQqIAU0xz6YQPKL1XLsoxJUznVGecAoWpjBERjIRHvGgERNmZEfhAlwC4eCE7ELH9WAavpynGcMLQHQ+xO2k8nodffxQ05mCQgxBgRXhMzQJ8C0k9gJNljPBC5gq8CCoPDkXWGa6tPqiE/zaEyahD9Dge0oZN/rBEM5HKGaO24qNnJzjg5rVkq3oWfOD2BmYgMwSpg2fP9IAgDBh+lxVXL5jUEamiEY9OVMI9NtVTZw40q65phEtw3lGUU6KhceNbAbOAQaP6WeHPtxJ/lf4tQBSx/DjFWWXjRWu3AbEwNU5UAzqhUCRERED+PtiCHFBYwgjFXkzOndugkaUBIl3p3E33Rwiizl/GPEKhgM1hbSV/xMG48bdfmh+lKCGsDhapa3N7Qu847FxEgiSTVCGxMtFoGngi5Of1hBoeVToRxV1BvSIF6+F6qEtTpPSYbRATEr6MyPK87RkCI+ecRw/8bkmsBaj2JclJYcRhQTvjOtxwinCvSlSDulazM5qJa2nbxvN+F8hYRMHu3EvU45zyByug2J9IgmYYF2V7Yt/LaikpxXSJTccS7nZZX6LTk/HOgH4JaIj0nDPUP1gH42KIfHLE1eobrws+Pfy6hc6QaKTeIhXU8AbhE1seOmn665KkwIzXU00rpDBkyZMiQIQP+AHP4kU4JYiKoAAAAAElFTkSuQmCC" alt="" width="65" height="28"></button>
   <span class="tb-divider"></span>
   <div class="tb-avatar-wrap">
     <button class="tb-avatar-btn" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
@@ -7441,7 +7440,7 @@ function showGlobalTooltip(target){
   globalTooltipEl.classList.remove('show', 'flip', 'left');
   globalTooltipEl.classList.toggle('wrap', target.hasAttribute('data-tip-wrap'));
   const rect = target.getBoundingClientRect();
-  const gap = 9;
+  const gap = 4;   // Rama: 4px entre el disparador y el tooltip
   let top = rect.top - gap;
   let flip = false;
   globalTooltipEl.style.left = '0px';
