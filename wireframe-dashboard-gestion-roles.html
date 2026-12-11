@@ -1194,6 +1194,7 @@ html,body{max-width:none;margin:0;overflow-x:clip} /* a todo el ancho de la pant
     <option value="error-popup">Popup de error puntual</option>
     <option value="conflicto-edicion">Conflicto: otro usuario editando</option>
     <option value="sin-vpn">Sin VPN: conexión VPN desconectada</option>
+    <option value="error-guardar">Error al guardar (falla del servidor)</option>
     <option value="auto-aceptacion">Entrega de turno: puesto con auto-aceptación activada</option>
   </select>
 </div>
@@ -2282,21 +2283,6 @@ const RONDAS_DATA = [
       ]},
     ] },
 ];
-/* HU-52 RN-15 / HU-38.1 RN-7: ronda que terminó su turno «En curso» → «Extemporánea». Conserva lo registrado,
-   sigue en «Rondas por realizar» con «Documentar» (aunque Desde y Hasta estén en el turno en curso) y se termina
-   igual que las demás; al terminarla queda registrada como extemporánea. Nombre de ejemplo. */
-(function(){
-  const r7 = RONDAS_DATA.find(x => x.id === 7);
-  const eqReg = JSON.parse(JSON.stringify(r7.equipos[0]));
-  eqReg.nombre = 'Bomba Transferencia BT-4'; eqReg.estadoEquipo = 'Operando';
-  eqReg.tareas.forEach(t => { t.valor = '108'; });
-  const eqPend = JSON.parse(JSON.stringify(r7.equipos[0]));
-  eqPend.nombre = 'Bomba Transferencia BT-5';
-  RONDAS_DATA.push({ id:8, nombre:'Ronda Cierre Crudos EC2', area:'Seccion Crudos EC2', puesto:'Operador-Seccion Crudos EC2', responsable:'Soporte Revo',
-    turno:'Turno C8 22-06', fecha:'15/Jun/2026 22:00:00', estado:'extemporanea', iniciada:'15/Jun/2026 22:40', equipos:[eqReg, eqPend] });
-})();
-/* Rondas por realizar = por realizar + extemporáneas (HU-38.1 RN-7). */
-function esPorRealizar(r){ return r.estado === 'por-realizar' || r.estado === 'extemporanea'; }
 /* Ejemplo de ronda larga: "Ronda Despacho EC2" recorre 14 equipos, así se ve el paginador de equipos (10 por página). */
 (function(){
   const r0 = RONDAS_DATA.find(x => x.id === 0);
@@ -2523,7 +2509,7 @@ const ROLES = {
   operador: {
     key:'operador', initials:'OP', name:'Operador de campo', roleLabel:'Operador',
     header:{ title:'Operador · Seccion Crudos EC2', tag:'PUESTO ACTIVO', summary:'4 equipos asociados · captura en tiempo real',
-      scopeLabel:null, roleField:'Operador', roleFieldVal:'Operador de campo', showTurno:true, showVpn:true, pendingBadge:true },
+      scopeLabel:null, roleField:'Operador', roleFieldVal:'Operador de campo', showTurno:true, showVpn:true, pendingBadge:false },
     misResponsabilidades:{
       resumen:[
         {icon:'flag', t:'Rondas por finalizar', s:'Sin rondas', badge:'Completado', cls:'success', popup:'rondasFinalizar'},
@@ -2826,14 +2812,24 @@ function renderTable(cols, rows, opts){
   return html;
 }
 
-function kpiCard(k, idx){
-  if (currentSimState === 'error-widget' && (idx === 1 || idx === 4)) {
-    return `<div class="kpi-card err-widget"><div class="kpi-bar ${k.bar}"></div><div class="kpi-top">
-      <span class="kpi-lbl">${esc(k.label)}</span>
+/* HU-42: franja roja bajo el encabezado, sin botón para cerrar; las cifras anteriores siguen visibles. Todos los roles. */
+function bannerErrorActualizar(){
+  return currentSimState === 'error-update'
+    ? `<div class="state-banner" data-error-actualizar><span class="sb-ic">${ICONS.danger}</span><div><h3>No se pudo actualizar la información</h3><p>Seguimos mostrando los últimos datos disponibles. Vuelve a intentarlo.</p></div></div>`
+    : '';
+}
+/* HU-43 RN-2: «Reintentar» vuelve a consultar solo esa tarjeta (en el prototipo, la tarjeta recupera su valor). */
+const widgetsReintentados = new Set();
+function widgetConError(id){ return currentSimState === 'error-widget' && !widgetsReintentados.has(id); }
+function tarjetaErrorHtml(label, bar, id){
+  return `<div class="kpi-card err-widget" data-widget="${id}"><div class="kpi-bar ${bar}"></div><div class="kpi-top">
+      <span class="kpi-lbl">${esc(label)}</span>
       <span class="ew-msg">${ICONS.info} No pudimos cargar esta información</span>
       <button class="ew-retry" type="button" aria-label="Reintentar">${ICONS.refresh}</button>
     </div></div>`;
-  }
+}
+function kpiCard(k, idx){
+  if ((idx === 1 || idx === 4) && widgetConError('kpi:' + idx)) return tarjetaErrorHtml(k.label, k.bar, 'kpi:' + idx);
   return `<div class="kpi-card" data-popup="${k.popup||''}">
     <div class="kpi-bar ${k.bar}"></div>
     <div class="kpi-top"><span class="kpi-lbl">${esc(k.label)}</span><span class="kpi-val">${esc(k.val)}</span></div>
@@ -2891,19 +2887,18 @@ function rankBars(rows){
 }
 
 /* ===== Secciones compartidas (idénticas entre roles, según Figma) ===== */
-/* HU-16 RN-5 / HU-17: las tarjetas y «Ver todos» llevan al listado del módulo de Análisis Operacional,
-   que abre en su pestaña inicial «Por agendar». El tablero no tiene detalle ni reporte propio de Analoper. */
+/* Listado del módulo de Análisis Operacional (abre en «Por agendar»): lo usa «Ver todos» de «Acciones pendientes análisis operacional integrado» (HU-14). */
 const ANALOPER_LISTADO_URL = 'Analoper-rama.html';
 function sectionAnaloper(){
   return `<section class="sect">
     <div class="sect-h"><h2>Analoper · Análisis operacional<span class="sub">Desviaciones y acciones</span></h2>
-      <a class="sect-link" href="${ANALOPER_LISTADO_URL}" data-analoper-link>Ver todos ${ICONS.arrowRight}</a></div>
+      <button class="sect-link" data-popup="analoper:Seguridad de procesos">Ver todos ${ICONS.arrowRight}</button></div>
     <div class="kpi-row c3">${ANALOPER_CATEGORIAS.map(c=>analoperCategoria(c.label)).map(k=>`
-      <a class="kpi-card" href="${ANALOPER_LISTADO_URL}" data-analoper-link>
+      <div class="kpi-card" data-popup="analoper:${k.label}">
         <div class="kpi-bar ${k.bar}"></div>
         <div class="kpi-top"><span class="kpi-lbl">${k.label}</span><span class="kpi-val">${k.rows.length} Desviaciones</span></div>
         <div class="kpi-bottom"><span>${k.abiertas} abiertas · ${k.enProceso} en proceso · ${k.cerradas} cerradas</span></div>
-      </a>`).join('')}</div>
+      </div>`).join('')}</div>
     <div class="tbl-card">${renderTable(['Acción / Desviación','Tipo','Área organizativa','Fecha límite','Estado'],
       analoperRows().map(r=>[{t:r.accion,s:r.sub}, r.tipo, r.area, r.fecha, estadoBadge(r.estado)]),
       { allowEmpty:true, emptyMsg:'No hay acciones pendientes.' })}</div>
@@ -3027,9 +3022,7 @@ function renderHeader(role){
 /* ===== Dashboards: Nacional / Líder / Coordinación (mismo esqueleto) ===== */
 function renderGerencialDashboard(role){
   let html = renderHeader(role);
-  if (currentSimState === 'error-update') {
-    html += `<div class="state-banner"><span class="sb-ic">${ICONS.danger}</span><div><h3>No se pudo actualizar la información</h3><p>Seguimos mostrando los últimos datos disponibles. Vuelve a intentarlo.</p></div></div>`;
-  }
+  html += bannerErrorActualizar();
   html += `<div class="kpi-row">${role.kpi.map((k,i)=>kpiCard(kpiVivo(k),i)).join('')}</div>`;
   html += `<section class="sect"><div class="sect-h"><h2>${role.cargo.title}<span class="sub">${role.cargo.subtitle}</span></h2>
     <button class="sect-link" data-popup="${role.cargo.popupKey||'alert'}">Ver todos ${ICONS.arrowRight}</button></div>
@@ -3073,9 +3066,7 @@ function renderGerencialDashboard(role){
 /* ===== Dashboard: Supervisor ===== */
 function renderSupervisorDashboard(role){
   let html = renderHeader(role);
-  if (currentSimState === 'error-update') {
-    html += `<div class="state-banner"><span class="sb-ic">${ICONS.danger}</span><div><h3>No se pudo actualizar la información</h3><p>Seguimos mostrando los últimos datos disponibles. Vuelve a intentarlo.</p></div></div>`;
-  }
+  html += bannerErrorActualizar();
   html += `<div class="kpi-row">${role.kpi.map((k,i)=>kpiCard(kpiVivo(k),i)).join('')}</div>`;
   const mr = Object.assign({}, role.misResponsabilidades);
   mr.rondas = rondasCardLive(mr.rondas);
@@ -3120,6 +3111,7 @@ function renderSupervisorDashboard(role){
 /* ===== Dashboard: Operador ===== */
 function renderOperadorDashboard(role){
   let html = renderHeader(role);
+  html += bannerErrorActualizar();   // HU-42 también para el Operador
   const mr = Object.assign({}, role.misResponsabilidades);
   mr.rondas = rondasCardLive(mr.rondas);
   html += `<section class="sect"><div class="sect-h"><h2>Mis responsabilidades</h2></div>
@@ -3150,7 +3142,7 @@ function renderOperadorDashboard(role){
         ${renderTable(['Equipo','Variable','Valor','Ventana','Criterio','Estado'], voiIncidentesRows().map(r=>[r.equipo,r.variable,r.valor,r.ventana,{v:r.criterio,cls:r.criterio.includes('Crítico')?'error':'warn'},estadoBadge(r.estado)]), {allowEmpty:true, emptyMsg:'Sin incidentes VOI en las últimas 24 horas.'})}
       </div></div>
     <div class="kpi-row c2" style="margin-bottom:var(--s4)">
-      <div class="kpi-card" data-popup="inhibiciones"><div class="kpi-bar warn"></div><div class="kpi-top"><span class="kpi-lbl">Inhibiciones en capas de protección</span><span class="kpi-val">${inhibRows().length}/${capasDelRol().inhib}</span></div><div class="kpi-bottom"><span>&nbsp;</span>${ICONS.arrowRight}</div></div>
+      ${widgetConError('op:inhib') ? tarjetaErrorHtml('Inhibiciones en capas de protección', 'warn', 'op:inhib') : `<div class="kpi-card" data-popup="inhibiciones"><div class="kpi-bar warn"></div><div class="kpi-top"><span class="kpi-lbl">Inhibiciones en capas de protección</span><span class="kpi-val">${inhibRows().length}/${capasDelRol().inhib}</span></div><div class="kpi-bottom"><span>&nbsp;</span>${ICONS.arrowRight}</div></div>`}
       <div class="kpi-card" data-popup="lazos"><div class="kpi-bar warn"></div><div class="kpi-top"><span class="kpi-lbl">Lazos de control en manual</span><span class="kpi-val">${lazosRows().length}/${capasDelRol().lazos}</span></div><div class="kpi-bottom"><span>&nbsp;</span>${ICONS.arrowRight}</div></div>
     </div>
     <div class="tbl-card">
@@ -3210,6 +3202,27 @@ function renderKpiModalFull(key){
   if (m.legend) inner += `<div class="legend-row" style="margin-bottom:var(--s5)">${m.legend.map(l=>`<span class="li"><span class="sev-dot ${l.cls}"></span>${l.lbl}</span>`).join('')}</div>`;
   if (m.note) inner += `<div class="fs-note">${ICONS.info}<div>${m.note}</div></div>`;
   inner += `<div class="fs-footer" style="gap:var(--s3)"><button class="btn outline" data-back>Cerrar</button>${key === 'disponibilidad' ? `<a class="btn primary" style="text-decoration:none" href="${urlDisponibilidad({})}">Ver reporte ${ICONS.arrowRight}</a>` : ''}</div>`;
+  return fsWrap(inner);
+}
+
+let analoperActiveTab = 'Seguridad de procesos';
+function renderAnaloperModalFull(tab){
+  analoperActiveTab = tab || analoperActiveTab;
+  const cats = ANALOPER_CATEGORIAS.map(c => analoperCategoria(c.label));
+  const t = analoperCategoria(analoperActiveTab);
+  const m = { title:'Análisis operacional', total: cats.reduce((a, c) => a + c.rows.length, 0), summary: cats.map(c => ({ label:c.label, val:c.rows.length })), tabs: Object.fromEntries(cats.map(c => [c.label, c])) };
+  let inner = `<h1 style="font-size:20px;font-weight:600;margin:0 0 var(--s4)">${m.title}</h1>
+    <div class="fs-banner">${m.total} desviaciones</div>
+    <div class="kpi-row c3" style="margin:var(--s4) 0 var(--s5)">${m.summary.map(s=>`<div class="kpi-card" style="cursor:default"><div class="kpi-top"><span class="kpi-lbl">${s.label}</span><span class="kpi-val">${s.val}</span></div></div>`).join('')}</div>
+    <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px">Detalle desviaciones por categoría</div>
+    <div class="tabs-row">${Object.keys(m.tabs).map(k=>`<button class="tab-btn ${k===analoperActiveTab?'active':''}" data-analoper-tab="${k}">${k}</button>`).join('')}</div>
+    <div class="kpi-row c3" style="margin-bottom:var(--s4)">
+      <div class="kpi-card" style="cursor:default"><div class="kpi-bar error"></div><div class="kpi-top"><span class="kpi-lbl">Abiertas</span><span class="kpi-val">${t.abiertas}</span></div></div>
+      <div class="kpi-card" style="cursor:default"><div class="kpi-bar warn"></div><div class="kpi-top"><span class="kpi-lbl">En proceso</span><span class="kpi-val">${t.enProceso}</span></div></div>
+      <div class="kpi-card" style="cursor:default"><div class="kpi-bar success"></div><div class="kpi-top"><span class="kpi-lbl">Cerradas</span><span class="kpi-val">${t.cerradas}</span></div></div>
+    </div>
+    <div class="tbl-card">${renderTable(['Acción/Desviación','Tipo','Área organizativa','Fecha límite','Estado'], t.rows.map(r=>[{t:r.accion,s:r.sub}, r.tipo, r.area, r.fecha, estadoBadge(r.estado)]), {allowEmpty:true, emptyMsg:'No hay desviaciones en esta categoría.'})}</div>
+    <div class="fs-footer"><button class="btn outline" data-back>Cerrar</button></div>`;
   return fsWrap(inner);
 }
 
@@ -3561,6 +3574,70 @@ document.addEventListener('click', (e) => {
   showSnackbar('error', 'No se guardó', 'No hay conexión con la VPN. Intenta de nuevo cuando vuelva la conexión.');
 }, true);
 
+/* ===== Conexión recuperada (HU-50 RN-5, T-4) =====
+   Al salir de «Sin VPN»: el indicador vuelve a «Conexión: VPN OK», el aviso rojo desaparece y, arriba del listado o
+   formulario abierto, aparece la alerta verde persistente «Conexión recuperada» con botón de cerrar. Lo escrito sin
+   conexión NO se guarda solo: sigue en pantalla y se guarda cuando la persona vuelve a guardar. La alerta se va al
+   guardar con éxito, al cerrarla o al cerrar el panel. Sin panel abierto se muestra como alerta grande arriba. */
+let vpnRecuperada = false;
+function vpnRecuperadaHtml(){
+  return `<div class="doc-readonly-banner" role="status" data-vpn-recuperada style="background:var(--success-bg)">
+      <span class="drb-icon" style="background:var(--success-text)">${ICONS.wifi}</span>
+      <span class="drb-body">
+        <strong class="drb-title" style="color:var(--success-text)">Conexión recuperada</strong>
+        <span class="drb-text" style="color:var(--success-text)">Guarda de nuevo para no perder lo que registraste.</span>
+      </span>
+      <button type="button" class="drb-close" data-vpn-recuperada-close aria-label="Cerrar" style="color:var(--success-text)">${ICONS.close}</button>
+    </div>`;
+}
+function quitarVpnRecuperada(){
+  vpnRecuperada = false;
+  document.querySelectorAll('[data-vpn-recuperada]').forEach(el => { const w = el.closest('.rp-vpn-alert'); (w || el).remove(); });
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-vpn-recuperada-close]')) quitarVpnRecuperada(); });
+/* Sale de «Sin VPN» sin volver a pintar el panel: así se conserva lo escrito durante la desconexión. */
+function restaurarConexionEnSitio(){
+  document.querySelectorAll('.dh-vpn.off').forEach(p => { p.outerHTML = vpnPillHtml(); });
+  document.querySelectorAll('.vpn-off-wrap').forEach(w => {
+    const b = w.querySelector('button');
+    if (b) { b.disabled = false; b.removeAttribute('aria-disabled'); b.removeAttribute('data-vpn-off'); w.parentNode.insertBefore(b, w); }
+    w.remove();
+  });
+  const pie = document.getElementById('rondaGuardadoEn');
+  if (pie && /^Sin conexión/.test(pie.textContent)) { const m = String(currentView.key || '').match(/^rondaDoc:(\d+)$/), r = m && RONDAS_DATA.find(x => x.id === +m[1]); pie.textContent = r && rondaGuardadoEn[r.id] ? `Guardado automáticamente · ${rondaGuardadoEn[r.id]}` : 'Los cambios se guardan automáticamente'; }
+  const rojo = document.querySelector('#respPanel .rp-vpn-alert');
+  if (rojo) rojo.innerHTML = vpnRecuperadaHtml();
+}
+function avisarConexionRecuperada(){
+  if (!document.querySelector('#respPanel [data-vpn-recuperada]')) {
+    const head = document.querySelector('#respPanel:not([hidden]) .rp-head');
+    if (head) head.insertAdjacentHTML('afterend', `<div class="rp-vpn-alert">${vpnRecuperadaHtml()}</div>`);
+  }
+  if (!document.querySelector('#respPanel [data-vpn-recuperada]')) {
+    /* Sin panel abierto: alerta grande verde arriba (no cuenta como guardado). */
+    const sucio = panelDirty; showSnackbar('success', 'Conexión recuperada', 'Guarda de nuevo para no perder lo que registraste.'); panelDirty = sucio;
+    vpnRecuperada = false;
+  }
+}
+
+/* ===== Error inesperado al guardar (HU-47 RN-2) =====
+   Estado simulado «Error al guardar»: Guardar, Entregar, Aceptar, Marcar o Terminar fallan en el servidor. Aparece la
+   alerta roja grande arriba; el formulario conserva lo escrito y el estado no cambia. */
+const ERROR_GUARDAR_DIRECTAS = ['Guardar', 'Guardar y crear acción', 'Registrar fuga', 'Marcar como revisado', 'Marcar como leída'];
+const ERROR_GUARDAR_CONFIRMAR = ['Entregar reporte', 'Aceptar reporte', 'Terminar ronda', 'Confirmar corte'];
+document.addEventListener('click', (e) => {
+  if (currentSimState !== 'error-guardar') return;
+  const b = e.target.closest && e.target.closest('button');
+  if (!b || b.disabled) return;
+  const txt = b.textContent.replace(/\s+/g, ' ').trim();
+  const enModal = !!b.closest('#confirmModalBox');
+  const falla = (enModal && ERROR_GUARDAR_CONFIRMAR.includes(txt)) || (b.closest('#respPanel, #app, #confirmModalBox') && ERROR_GUARDAR_DIRECTAS.includes(txt));
+  if (!falla) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (enModal) closeConfirmModal();
+  showSnackbar('error', 'Se produjo un error inesperado.', 'Por favor, inténtalo de nuevo.');
+}, true);
+
 /* ===== Modal de confirmación de responsabilidad al documentar una entrega de turno ===== */
 let confirmModalRowIndex = null;
 let revSinComentarioOk = false;   // «Marcar sin comentario» confirmado en el popup
@@ -3618,7 +3695,7 @@ function openEntregaTurnoConfirm(rowIndex){
 function openRondaConfirm(rondaId){
   const r = RONDAS_DATA.find(x=>x.id===rondaId);
   /* Por realizar y por finalizar (cortada): si otra persona la tiene abierta, avisar antes de pedir la responsabilidad. */
-  if (currentSimState === 'conflicto-edicion' && (esPorRealizar(r) || r.estado === 'cortada')) { openConflictoEdicion(r.puesto, 'rondaDoc:' + rondaId); return; }
+  if (currentSimState === 'conflicto-edicion' && (r.estado === 'por-realizar' || r.estado === 'cortada')) { openConflictoEdicion(r.puesto, 'rondaDoc:' + rondaId); return; }
   openClaimConfirm('la ronda', 'rondaDoc:' + rondaId, `Vas a diligenciar <strong>${esc(r.nombre)}</strong>, del puesto de trabajo <strong>${esc(r.puesto)}</strong>.`);
 }
 function openClaimConfirm(entidadTxt, targetPopupKey, detalleHtml){
@@ -3758,6 +3835,7 @@ const SNACKBAR_ICONS = {
 };
 function showSnackbar(type, title, text){
   if (type === 'success') panelDirty = false;   // lo enviado/guardado ya no cuenta como "cambios sin enviar"
+  if (type === 'success' && vpnRecuperada && title !== 'Conexión recuperada') quitarVpnRecuperada();   // HU-50 T-4: hasta que guarde
   const el = document.getElementById('snackbar');
   if (!el) return;
   el.className = 'snackbar ' + type;
@@ -5211,7 +5289,7 @@ function renderIncidenteDocBulk(idsStr){
    ============================================================ */
 let rondasFilters = { nombre:'', puesto:'', area:'', fechaDesde:turnoVigenteWindow().desde, fechaHasta:turnoVigenteWindow().hasta, orden:'asc', pagina:1, filasPorPagina:5 };
 function renderRondasList(filtro){
-  const base = RONDAS_DATA.filter(r => filtro === 'por-realizar' ? esPorRealizar(r) : r.estado === filtro);
+  const base = RONDAS_DATA.filter(r=>r.estado===filtro);
   const f = rondasFilters;
   const rows = sortByText(base
     .filter(r => !f.nombre || normalize(r.nombre).includes(normalize(f.nombre)))
@@ -5245,7 +5323,7 @@ function renderRondasList(filtro){
         ${paginar(rows, f).map(r=>{
           const nTareas = r.equipos.reduce((s,eq)=>s+eq.tareas.length,0);
           return `<tr>
-          <td><div class="tmain">${r.nombre}${r.estado === 'extemporanea' ? ` ${badge('error', 'Extemporánea')}` : ''}</div></td>
+          <td><div class="tmain">${r.nombre}</div></td>
           <td>${r.area}</td><td>${r.puesto}</td><td>${r.fecha}</td><td>${r.equipos.length}</td><td>${nTareas}</td>
           <td><div class="rv-icon-actions">
             ${rvIconBtn(ICONS.edit, filtro==='por-realizar'?'Documentar':'Continuar', `data-confirm-ronda="${r.id}"`)}
@@ -6057,6 +6135,7 @@ function openPopup(key){
 }
 
 function renderPopupView(key){
+  if (key.startsWith('analoper:')) return renderAnaloperModalFull(key.split(':')[1]);
   if (key === 'entregaTurno') return renderEntregaTurnoList();
   // "Entrega de turno por revisar" es exclusiva del supervisor; otro rol cae a "por documentar".
   if (key === 'entregaTurnoRevisar') return currentRoleKey === 'supervisor' ? renderEntregaTurnoRevisarList() : renderEntregaTurnoList();
@@ -6190,7 +6269,7 @@ function respLiveBadge(r){
     return n ? { cls:r.cls, badge:r.badge, s: plural(n,'incidente','incidentes') } : { cls:'success', badge:'Completado', s:'Sin pendientes' };
   }
   if (k === 'rondasRealizar' || k === 'rondasFinalizar') {
-    const n = RONDAS_DATA.filter(x => (k === 'rondasRealizar' ? esPorRealizar(x) : x.estado === 'cortada') && enMiArea(x.area) && misPuestosDelRol().includes(x.puesto)).length;
+    const n = RONDAS_DATA.filter(x => x.estado === (k === 'rondasRealizar' ? 'por-realizar' : 'cortada') && enMiArea(x.area) && misPuestosDelRol().includes(x.puesto)).length;
     return n ? { cls: r.cls, badge: r.badge, s: plural(n,'ronda','rondas') } : { cls:'success', badge:'Completado', s:'Sin rondas' };
   }
   return { cls:r.cls, badge:r.badge, s:r.s };
@@ -6346,7 +6425,7 @@ function renderRespPanel(){
   const aside = document.getElementById('respPanel');
   const open = currentView.type === 'popup' && isPanelKey(currentView.key);
   document.body.classList.toggle('rp-open', open);
-  if (!open) { panelMin = false; document.body.classList.remove('rp-min'); aside.hidden = true; aside.innerHTML = ''; panelLastKey = null; document.body.style.setProperty('--rp-dock', '0px'); return; }
+  if (!open) { vpnRecuperada = false; panelMin = false; document.body.classList.remove('rp-min'); aside.hidden = true; aside.innerHTML = ''; panelLastKey = null; document.body.style.setProperty('--rp-dock', '0px'); return; }
   const wasHidden = aside.hidden;
   const mobile = panelIsMobile();
   let key = currentView.key;
@@ -6467,6 +6546,7 @@ function renderRespPanel(){
   /* HU-50 RN-2 / RN-8a: sin VPN, aviso persistente rojo arriba del listado o del formulario (sin botón de cerrar). */
   if (conflictoLectura && conflictoLectura.key !== key) conflictoLectura = null;
   if (conflictoLectura && currentSimState === 'conflicto-edicion') aplicarConflictoLectura(aside, body, foot);
+  if (!sinVpn() && vpnRecuperada) aside.querySelector('.rp-head').insertAdjacentHTML('afterend', `<div class="rp-vpn-alert">${vpnRecuperadaHtml()}</div>`);
   if (sinVpn()) { aside.querySelector('.rp-head').insertAdjacentHTML('afterend', `<div class="rp-vpn-alert">${sinVpnAvisoHtml()}</div>`); aplicarSinVpnPanel(aside); }
 
   /* Scroll interno: se conserva al re-pintar el mismo registro; arriba al cambiar de registro. */
@@ -6626,6 +6706,8 @@ function renderApp(){
 }
 
 function wireInteractions(){
+  /* HU-43 RN-2: «Reintentar» consulta solo esa tarjeta. */
+  document.querySelectorAll('#app .ew-retry').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const c = b.closest('[data-widget]'); if (c) { widgetsReintentados.add(c.getAttribute('data-widget')); renderApp(); } }));
   document.querySelectorAll('#app .dh-upd-btn').forEach(b => b.addEventListener('click', actualizarTablero));
   document.querySelectorAll('[data-popup]').forEach(el => {
     const key = el.getAttribute('data-popup');
@@ -6692,6 +6774,10 @@ function wireInteractions(){
   });
   document.querySelectorAll('[data-dismiss-banner]').forEach(el => {
     el.addEventListener('click', () => { const b = el.closest('.doc-readonly-banner'); if (b) b.style.display = 'none'; });
+  });
+  document.querySelectorAll('[data-analoper-tab]').forEach(el => {
+    /* Se fija la vista antes de pintar: así renderAnaloperModalFull recibe la pestaña pulsada (antes volvía a la anterior). */
+    el.addEventListener('click', () => { analoperActiveTab = el.getAttribute('data-analoper-tab'); currentView = {type:'popup', key:'analoper:'+analoperActiveTab}; renderApp(); });
   });
 
   /* ---- Entrega de turno por revisar ---- */
@@ -7362,7 +7448,6 @@ function wireInteractions(){
     `, 'Terminar ronda', () => {
       syncRondaFromDOM(r);
       if (!r.iniciada) r.iniciada = nowStamp();
-      if (r.estado === 'extemporanea') r.extemporanea = true;   // HU-38.3 RN-10: queda registrada como extemporánea
       r.estado = 'finalizada';
       currentView = { type:'popup', key: 'rondasRealizar' };
       renderApp();
@@ -7570,7 +7655,16 @@ document.addEventListener('click', (e) => {
   window.scrollTo(0,0);
 });
 document.getElementById('stateSwitcher').addEventListener('change', (e) => {
+  const antes = currentSimState;
   currentSimState = e.target.value;
+  widgetsReintentados.clear();
+  if (currentSimState === 'sin-vpn') quitarVpnRecuperada();
+  if (antes === 'sin-vpn' && currentSimState !== 'sin-vpn') {
+    vpnRecuperada = true;
+    if (currentSimState === 'normal') restaurarConexionEnSitio(); else renderApp();
+    avisarConexionRecuperada();
+    return;
+  }
   renderApp();
 });
 document.getElementById('errPopupRetry').addEventListener('click', () => {
@@ -7805,7 +7899,7 @@ function iaSugerenciaTopico(r, d){
   const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   if (top.fuente === 'cumplimiento') {
     const rondas = RONDAS_DATA.filter(x => iaEnArea(x.area, r.area));
-    const cort = rondas.filter(x => x.estado === 'cortada'), porReal = rondas.filter(esPorRealizar);
+    const cort = rondas.filter(x => x.estado === 'cortada'), porReal = rondas.filter(x => x.estado === 'por-realizar');
     const entregas = ENTREGA_TURNO_ROWS.filter(x => iaEnArea(x.area, r.area) && (x.estado === 'por-aceptar' || x.estado === 'pendiente') && !x.aceptadoAuto);
     const ao = tb.analoper.slice(0, 3);
     if (!cort.length && !porReal.length && !entregas.length && !ao.length) return null;
@@ -8002,7 +8096,7 @@ function iaEntregaDraft(row, key){
     fuentes = incs.slice(0, 2).map(iaIncChip).concat(fugas.map(f => ({ clase:'LOPC', nombre:f.nombre, descripcion:f.equipoTag })));
   }
   if (key === 'novedadesOperacional') {
-    const fin = rondas.filter(x => x.estado === 'finalizada').length, cort = rondas.filter(x => x.estado === 'cortada'), por = rondas.filter(esPorRealizar).length;
+    const fin = rondas.filter(x => x.estado === 'finalizada').length, cort = rondas.filter(x => x.estado === 'cortada'), por = rondas.filter(x => x.estado === 'por-realizar').length;
     html = `<p>Rondas del turno: ${fin} finalizada${fin === 1 ? '' : 's'}, ${cort.length} cortada${cort.length === 1 ? '' : 's'}${cort.length ? ` (${esc(cort.map(x => x.nombre).join(', '))})` : ''}, ${por} por realizar.</p>`;
     fuentes = cort.slice(0, 2).map(x => ({ clase:'Ronda', nombre:x.nombre, descripcion:x.turno }));
   }
