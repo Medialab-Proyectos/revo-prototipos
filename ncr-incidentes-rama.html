@@ -2006,7 +2006,7 @@ main:focus{outline:none}
 .rep-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:var(--rama-space-16);padding:var(--rama-space-8) 0;background:var(--rama-bg-default-white);font-size:14px;line-height:20px;color:var(--rama-text-muted)}
 .rep-bar #repPag{min-width:120px;text-align:center;color:var(--rama-text-default-black);font-weight:var(--rama-weight-semibold)}
 .rep-aviso{margin-bottom:var(--rama-space-12)}
-#repHojas{padding:16px;overflow:visible;align-items:flex-start;width:max-content;min-width:100%;box-sizing:border-box}
+#repHojas{padding:16px;overflow:visible;align-items:center;box-sizing:border-box}
 #repHojas .hoja.ncr{flex:none;width:2320px;max-width:none;height:1640px;gap:12px;color:var(--rama-text-default-black)}
 .hoja.ncr .h-top{align-items:center}
 .hoja.ncr .h-marca{display:flex;align-items:center;gap:16px}
@@ -2050,10 +2050,9 @@ main:focus{outline:none}
 .com-texto{margin:var(--rama-space-8) 0 0;font-size:14px;line-height:20px;color:var(--rama-text-default-black);overflow-wrap:anywhere}
 .com-fecha{margin:var(--rama-space-8) 0 0;font-size:12px;line-height:16px;color:var(--rama-text-muted)}
 .rep-alcance{font-weight:var(--rama-weight-regular);font-size:12px;color:var(--rama-text-muted)}
-/* Documento de 27 columnas: encabezado y resumen quedan a la vista; la barra de páginas no se va con el desplazamiento lateral */
-.rep-bar,.rep-aviso{left:0}
+/* Documento de 27 columnas: la hoja A3 completa se reduce al ancho del visor (como una página del PDF);
+   encabezado, parámetros, resumen y pie ocupan todo el ancho de la hoja, igual que la tabla */
 .rep-bar{position:sticky}
-.hoja.ncr .h-top,.hoja.ncr .rep-sec,.hoja.ncr h2,.hoja.ncr .rep-nota,.hoja.ncr .pie,.hoja.ncr .rep-vacio.grande{position:sticky;left:32px;box-sizing:border-box;width:var(--rep-vis,1320px);max-width:var(--rep-vis,1320px)}
 .hoja table.rep-t.res{border-collapse:separate;border-spacing:0;font-size:12px;line-height:16px}
 .rep-t.res thead th{padding:6px;vertical-align:bottom;border-bottom:1px solid var(--rama-border-default)}
 .rep-t.res thead th.grp{text-align:center;border-left:1px solid var(--rama-border-default);border-right:1px solid var(--rama-border-default)}
@@ -2070,11 +2069,8 @@ main:focus{outline:none}
 .rep-t.res thead th.c-num,.rep-t.res .reg td.c-num{text-align:center}
 .rep-t.res .reg .vcx{padding-left:4px;padding-right:4px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rep-t.res .reg .vc-n.viol{font-weight:700;text-decoration:underline;text-underline-offset:2px}
-/* Ítem y Área organizativa fijos al desplazarse de lado */
-.rep-t.res thead tr:first-child th:nth-child(-n+2),.rep-t.res .reg td:nth-child(-n+2){position:sticky;left:0;z-index:2}
-.rep-t.res thead tr:first-child th:nth-child(2),.rep-t.res .reg td:nth-child(2){left:40px;box-shadow:1px 0 0 var(--rama-border-default)}
-.rep-t.res thead tr:first-child th:nth-child(-n+2){background:var(--rama-bg-subtle)}
-#mRepBody{width:max-content;min-width:100%}
+/* Línea que separa Ítem y Área organizativa del resto de columnas */
+.rep-t.res thead tr:first-child th:nth-child(2),.rep-t.res .reg td:nth-child(2){box-shadow:1px 0 0 var(--rama-border-default)}
 .rep-bar{box-sizing:border-box}
 #mRep .content{padding-left:0;padding-right:0}
 .rep-bar{padding-left:var(--rama-space-24);padding-right:var(--rama-space-24)}
@@ -2082,9 +2078,6 @@ main:focus{outline:none}
 .rep-total b{color:var(--rama-text-default-black);font-weight:var(--rama-weight-bold)}
 .rep-total{min-width:0}
 .rep-bar .pgs{flex:none;margin-left:auto}
-.rep-t.res thead th{position:sticky;top:var(--rep-top,0px);z-index:3}
-.rep-t.res thead .sub th{top:var(--rep-top2,0px)}
-.rep-t.res thead tr:first-child th:nth-child(-n+2){z-index:4}
 
 /* «Ver reporte» debajo del filtro e indicadores en tarjetas (mismo patrón que Resumen de operación) */
 .ver-reporte{display:flex;justify-content:flex-end;margin:0 0 var(--rama-space-16)}
@@ -3026,14 +3019,13 @@ function paginarRep(wrap, bloques){ let cuerpo, tablas; const iniciadas = {};
 
 let HOJA = 0;
 const cajaRep = () => document.querySelector('#mRep .content');
-/* Las 27 columnas se leen a tamaño real: la hoja no se reduce, la vista se desplaza de lado. La barra de páginas, el título,
-   los parámetros, el resumen y el pie miden lo que se ve en la ventana y se quedan en pantalla al desplazarse. */
-function ajustarHojas(){ const c = cajaRep(), s = getComputedStyle(c), ancho = c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-  c.querySelectorAll('.rep-bar, .rep-aviso').forEach(x => x.style.width = ancho + 'px');
-  document.getElementById('repHojas')?.style.setProperty('--rep-vis', (ancho - 64) + 'px');
-  /* al bajar, los nombres de las columnas se quedan debajo de la barra de páginas */
-  const barra = c.querySelector('.rep-bar'), fila = c.querySelector('.rep-t.res thead tr'); if (!barra) return;
-  c.style.setProperty('--rep-top', barra.offsetHeight + 'px'); if (fila) c.style.setProperty('--rep-top2', (barra.offsetHeight + fila.offsetHeight) + 'px'); }
+/* Las 27 columnas caben en el visor: la hoja A3 (2320 px) se reduce al ancho disponible, como una página del PDF,
+   sin desplazamiento lateral. Se reparte a tamaño real (escala 1) y luego se reduce. */
+const ANCHO_HOJA = 2320;
+function escalarHojas(e){ const w = document.getElementById('repHojas'); if (w) w.style.zoom = e; }
+function ajustarHojas(){ const c = cajaRep(), w = document.getElementById('repHojas'); if (!w) return;
+  const ancho = c.clientWidth - parseFloat(getComputedStyle(c).paddingLeft) - parseFloat(getComputedStyle(c).paddingRight) - 48;
+  escalarHojas(Math.min(1, ancho / (ANCHO_HOJA + 32))); }
 function marcarHoja(){ const c = cajaRep(), hs = [...document.querySelectorAll('#repHojas .hoja')]; if (!hs.length) return; const tope = c.getBoundingClientRect().top + c.clientHeight / 2;
   let i = 0; hs.forEach((h, j) => { if (h.getBoundingClientRect().top <= tope) i = j; }); if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) i = hs.length - 1; pintarNavHojas(i, hs.length); }
 function pintarNavHojas(i, n){ HOJA = i; const t = document.getElementById('repPag'); if (!t) return; t.textContent = `Página ${i + 1} de ${n}`;
@@ -3046,7 +3038,7 @@ function verReporte(){ cerrarMenu(); const p = paginaActual(), m = document.getE
   document.getElementById('mRepBody').innerHTML = `<div class="rep-bar"><nav class="pgs" aria-label="Páginas del informe">${flecha('chevron-left', 'Página anterior', -1)}<span id="repPag" role="status"></span>${flecha('chevron-right', 'Página siguiente', 1)}</nav></div>` +
     '<div class="prev-wrap" id="repHojas"></div>';
   m.classList.add('open');
-  const armar = () => { const w = document.getElementById('repHojas'); w.innerHTML = ''; ajustarHojas(); const n = paginarRep(w, bloquesRep(p));
+  const armar = () => { const w = document.getElementById('repHojas'); w.innerHTML = ''; escalarHojas(1); const n = paginarRep(w, bloquesRep(p));
     document.getElementById('mRepD').textContent = `${REP_ARCHIVO}.pdf · ${cuantos(n, 'página horizontal', 'páginas horizontales')} tamaño A3`;
     w.querySelectorAll('.cuerpo').forEach(x => x.style.overflow = 'visible');
     ajustarHojas(); const c = cajaRep(); c.scrollTop = 0; c.scrollLeft = 0; c.onscroll = marcarHoja; pintarNavHojas(0, n); };
