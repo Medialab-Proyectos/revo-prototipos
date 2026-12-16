@@ -1196,6 +1196,8 @@ html,body{max-width:none;margin:0;overflow-x:clip} /* a todo el ancho de la pant
     <option value="sin-vpn">Sin VPN: conexión VPN desconectada</option>
     <option value="error-guardar">Error al guardar (falla del servidor)</option>
     <option value="auto-aceptacion">Entrega de turno: puesto con auto-aceptación activada</option>
+    <option value="resp-sin-asignar">Mis responsabilidades: una responsabilidad sin nada en el turno</option>
+    <option value="resp-ninguna">Mis responsabilidades: sin responsabilidades en el turno</option>
   </select>
 </div>
 
@@ -2999,7 +3001,7 @@ function statusStrip(abierta, enProceso, cerradas){
    de «Mis responsabilidades hoy» está en Pendiente; sin nada pendiente no aparece (ni «0» ni otra insignia). */
 function tieneResponsabilidadPendiente(role){
   const mr = role && role.misResponsabilidades;
-  return !!(mr && mr.resumen && mr.resumen.some(r => respLiveBadge(r).badge === 'Pendiente'));
+  return !!(mr && mr.resumen && respAsignadas(mr).some(r => respLiveBadge(r).badge === 'Pendiente'));
 }
 function renderHeader(role){
   const h = role.header;
@@ -3044,7 +3046,9 @@ function renderGerencialDashboard(role){
     const pendingDirectriz = pendientes.find(r=>r.estado==='por-documentar') || pendientes[0];
     /* Un solo botón: "Documentar directriz" abre la lista de Directrices por documentar. */
     const btnDocumentar = `<button class="btn filled-warn" data-popup="directricesDocumentar">${ICONS.info} Documentar directriz</button>`;
-    html += pendingDirectriz
+    html += currentSimState === 'resp-ninguna'
+      ? `<div class="tbl-card"><div class="state-empty-row">${RESP_VACIA}</div></div>`
+      : pendingDirectriz
       ? `<div class="hl-card" style="background:var(--warning-bg)"><div class="hl-bar warn"></div><div class="hl-body hl-body--accion">
           <div class="hl-text"><span class="main">Acción del día · Pendiente</span><span class="sub">${new Set(pendientes.map(r => r.area)).size} de ${new Set(rowsDirectrices.map(r => r.area)).size} coordinaciones sin directriz · publicar antes de las 16:00 · faltan 2h 15min</span></div>
           ${btnDocumentar}
@@ -3118,16 +3122,17 @@ function renderOperadorDashboard(role){
     <div class="tbl-card"><div class="tbl-head"><h3>Mis responsabilidades hoy</h3><span style="font-size:12px;color:var(--text-muted)">${resumenPendCompl(mr)}</span></div>
       <div class="resp-list">${respRowsHtml(mr, true)}</div>
     </div>
-    <div class="kpi-row c2" style="align-items:stretch">
-      <div class="metric-card"><div class="mc-head"><span class="mc-title">Directrices del día</span></div>
+${(() => { const asig = respAsignadas(mr).map(r => r.t);
+      /* 2026-12-15: cada tarjeta es el detalle de su responsabilidad: sin asignar, no aparece. */
+      const tarjetas = [asig.includes('Directrices por leer') ? `      <div class="metric-card"><div class="mc-head"><span class="mc-title">Directrices del día</span></div>
         <div class="resp-list">${directrizRows().map((d,i)=>`<div class="resp-row" style="padding:10px 0;cursor:pointer" data-popup="directrizDoc:${i}"><span class="sev-dot ${d.leida?'success':'warn'}"></span><div class="rtxt"><div class="rtitle" style="font-size:12.5px">${esc(d.t)}</div><div class="rmeta">${esc(d.puestoCoord)}${d.fecha ? ' · ' + esc(d.fecha) : ''}</div></div>${badge(d.leida?'success':'warn', d.leida?'Leída':'Por leer')}<span class="chev">${ICONS.chevRight}</span></div>`).join('') || '<div class="doc-sub-empty">No tienes directrices por leer.</div>'}</div>
-      </div>
-      <div class="metric-card"><div class="mc-head"><span class="mc-title">Mis rondas del turno</span>${enlaceRondas()}</div>
+      </div>` : '',
+        (asig.includes('Rondas por realizar') || asig.includes('Rondas por finalizar')) ? `      <div class="metric-card"><div class="mc-head"><span class="mc-title">Mis rondas del turno</span>${enlaceRondas()}</div>
         <div style="display:flex;align-items:center;justify-content:space-between"><span class="mc-big"><span style="color:var(--warning-text)">${mr.rondas.completadas}</span> de ${mr.rondas.total}</span><span class="mc-caption">Cumplimiento: ${mr.rondas.pct}</span></div>
         <div class="mc-caption" style="margin-bottom:6px">rondas completadas</div>${triProgress(0, mr.rondas.completadas, 0)}
         <div class="resp-list" style="margin-top:6px">${mr.rondas.rows.map(r=>`<div class="resp-row" style="padding:10px 0;flex-wrap:wrap"><span class="sev-dot ${r.cls}"></span><div class="rtxt"><div class="rtitle" style="font-size:12.5px">${r.nombre}</div><div class="rmeta">${r.meta}</div></div>${badge(r.cls,r.badge)}${r.continuar?`<button type="button" class="btn outline sm" data-continuar-ronda="${esc(r.nombre)}" style="width:100%;justify-content:center;margin-top:6px">Continuar ronda →</button>`:''}</div>`).join('')}</div>
-      </div>
-    </div>
+      </div>` : ''].filter(Boolean);
+      return tarjetas.length ? `<div class="kpi-row ${tarjetas.length === 2 ? 'c2' : ''}" style="align-items:stretch">${tarjetas.join('')}</div>` : ''; })()}
   </section>`;
   html += sectionAnaloper();
   html += `<section class="sect"><div class="sect-h"><h2>Mis VOI · Ventanas operativas de integridad<span class="sub">${equiposDeArea(ROL_AREA_BASE.operador).length} equipos asociados · monitoreo en tiempo real</span></h2></div>`;
@@ -6281,12 +6286,36 @@ function misDirectricesPorLeer(){
 /* Fila de responsabilidad: "Directrices por leer" se expande en la propia fila (sin panel). */
 /* 2026-12-10: resumen de la tabla del Operador = filas Pendiente y Completado. */
 function resumenPendCompl(mr){
-  const b = mr.resumen.map(r => respLiveBadge(r).badge);
+  if (!respAsignadas(mr).length) return '';
+  const b = respAsignadas(mr).map(r => respLiveBadge(r).badge);
   const p = b.filter(x => x === 'Pendiente').length, c = b.filter(x => x === 'Completado').length;
   return `${p} ${p === 1 ? 'pendiente' : 'pendientes'} · ${c} ${c === 1 ? 'completada' : 'completadas'}`;
 }
+/* 2026-12-15: una fila aparece solo si la responsabilidad tuvo algo en el turno (pendiente o ya completado).
+   «Completado» = hubo algo pendiente y ya se terminó. Si nunca hubo nada, la fila no aparece. Si ninguna
+   responsabilidad tuvo nada en el turno: estado vacío. En el mockup, «Simular estado» muestra los dos casos. */
+const RESP_SIN_NADA_DEMO = ['Entrega de turno por documentar'];
+const RESP_VACIA = 'No tienes responsabilidades en este turno.';
+function respTotalTurno(r){
+  const k = r.popup, mios = x => enMiArea(x.area) && misPuestosDelRol().includes(x.puesto);
+  if (k === 'entregaTurno') return ENTREGA_TURNO_ROWS.filter(x => enMiArea(x.area) && puestoDocumentableEnEntrega(x.puesto)).length;
+  if (k === 'entregaTurnoRevisar') return ENTREGA_TURNO_ROWS.filter(x => enMiArea(x.area) && (x.estado === 'por-aceptar' || x.estado === 'cerrada')).length;
+  if (k === 'directrices') return misDirectricesPorLeer().length;
+  if (k === 'registroContencion') return CONTENCION_ROWS.filter(x => enMiArea(x.area)).length;
+  if (k === 'incidentesDoc') return INCIDENTES_DOC_ROWS.filter(mios).length;
+  if (k === 'rondasRealizar') return RONDAS_DATA.filter(mios).length;
+  if (k === 'rondasFinalizar') return RONDAS_DATA.filter(x => mios(x) && (x.estado === 'cortada' || x.fueCortada)).length;
+  return 1;
+}
+function respAsignadas(mr){
+  if (currentSimState === 'resp-ninguna') return [];
+  const filas = mr.resumen.filter(r => respTotalTurno(r) > 0);
+  return currentSimState === 'resp-sin-asignar' ? filas.filter(r => !RESP_SIN_NADA_DEMO.includes(r.t)) : filas;
+}
 function respRowsHtml(mr, conMeta){
-  return mr.resumen.map(r => {
+  const filas = respAsignadas(mr);
+  if (!filas.length) return `<div class="state-empty-row">${RESP_VACIA}</div>`;
+  return filas.map(r => {
     const live = respLiveBadge(r);
     if (r.popup === 'directrices') {
       const pend = misDirectricesPorLeer().filter(d => !d.leida);
