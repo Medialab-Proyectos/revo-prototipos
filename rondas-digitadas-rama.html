@@ -1555,7 +1555,7 @@ aside.config{max-height:none;overflow:visible;position:static}
 .res-table td:nth-child(4){color:var(--rama-text-muted);font-size:14px;word-break:break-all;max-width:220px}
 .res-table thead th{position:sticky;top:0;z-index:2;background:var(--rama-bg-subtle)}
 .res-table .scroller{max-height:420px;overflow-y:auto;overflow-x:hidden}
-.tabla-res .scroller{max-height:560px;overflow:auto}
+.tabla-res .scroller{overflow-x:auto;overflow-y:hidden}
 .tabla-res thead th{position:sticky;top:0;z-index:2;background:var(--rama-bg-subtle)}
 body.vista-tabla .layout{grid-template-columns:1fr}
 /* Una sola disposición: Barra de filtros arriba y contenido a todo el ancho (no cambia al pasar de Gráfica a Tabla) */
@@ -1655,6 +1655,12 @@ body.vista-tabla .filtros-scroll{display:grid;grid-template-columns:1fr 1fr;alig
 .series .s-h{margin-bottom:12px !important;margin:0;font:var(--rama-weight-semibold) 14px/20px var(--rama-font);color:var(--rama-text-muted)}
 .serie{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;align-items:start;min-width:0;padding:0 16px;border-left:var(--rama-border-width-thin) solid var(--rama-border-default);position:relative}
 .serie:first-of-type{border-left:0;padding-left:0}
+/* La raya separa columnas: el primero de cada fila no la lleva (1, 2, 3 o 4 columnas según el ancho) */
+.series-l{container-type:inline-size}
+@container (max-width:519.98px){.series-l>.serie{border-left:0;padding-left:0}}
+@container (min-width:520px) and (max-width:779.98px){.series-l>.serie:nth-child(2n+1){border-left:0;padding-left:0}}
+@container (min-width:780px) and (max-width:1039.98px){.series-l>.serie:nth-child(3n+1){border-left:0;padding-left:0}}
+@container (min-width:1040px) and (max-width:1299.98px){.series-l>.serie:nth-child(4n+1){border-left:0;padding-left:0}}
 .serie .sw{grid-row:1/4;margin-top:9px;width:24px;height:0;border-top:3px solid currentColor}
 .serie .sw.dash{border-top-style:dashed}
 .serie .sw.ln{border:0;height:4px;width:28px;margin-top:8px;display:block}
@@ -1683,14 +1689,22 @@ body.vista-tabla .filtros-scroll{display:grid;grid-template-columns:1fr 1fr;alig
 .vacio-ini rama-button{margin-top:8px}
 .res-foot .spacer{flex:1}
 .res-foot > rama-button:last-child{margin-left:auto}
+.res-foot{flex-wrap:wrap}
 rama-dropdown-list.menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-index:350}
 
 /* Menú de la plataforma (Rama Sidebar legacy) con la disposición de la captura de la Suite: módulos con ícono, dos columnas de secciones */
 /* Cifras de tareas de estado: barras por estado, tortas por tarea y su leyenda (NOR / NCR / INC) */
 .ley-est-l{margin:var(--rama-space-8) 0 0;display:flex;flex-wrap:wrap;gap:var(--rama-space-16);font-size:14px;color:var(--rama-text-default-black)}
 .ley-est{display:inline-flex;align-items:center;gap:6px}
+/* Celular: corridas y valores de control debajo de la gráfica */
+.chart-ext .zl-t:first-child{margin-top:0}
+.result .zl-t{margin:var(--rama-space-16) 0 var(--rama-space-8);font-size:14px;font-weight:700;color:var(--rama-text-default-black)}
+.zl-l,.corr-l{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;line-height:20px;color:var(--rama-text-default-black)}
+.zl-l li,.corr-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zl-l .zl-s{flex:none}.zl-sq{flex:none;width:16px;height:16px;border-radius:2px;border:var(--rama-border-width-thin) solid var(--rama-border-default)}.zl-n{color:var(--rama-text-muted)}
+.corr-n{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--rama-text-muted);font-size:12px;font-weight:700}
 .ley-est .sw.sq,.et-l .sw.sq{display:inline-block;width:14px;height:14px;border-radius:3px}
-.estado-tortas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--rama-space-24)}
+.estado-tortas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:var(--rama-space-24)}
 .et{padding:var(--rama-space-16);border:var(--rama-border-width-thin) solid var(--rama-border-default);border-radius:var(--rama-radius-medium)}
 .et-t{margin:0 0 8px;font:var(--rama-weight-bold) 16px/22px var(--rama-font)}
 .et-t span{display:block;font-weight:400;font-size:14px;color:var(--rama-text-muted)}
@@ -1904,7 +1918,7 @@ rama-card .top .res-m{font-size:14px;line-height:20px;color:var(--rama-text-mute
 .fb-extra{padding-top:var(--rama-space-16);border-top:var(--rama-border-width-thin) dashed var(--rama-border-inset)}
 .fb-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--rama-space-12)}
 .fb-hint{font-size:12px;line-height:16px;color:var(--rama-text-muted)}
-.fb-actions{display:flex;gap:var(--rama-space-8);margin-left:auto}
+.fb-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--rama-space-8);margin-left:auto;max-width:100%}
 #fbError:empty{display:none}
 .filtros-ncr rama-card,.filtros-ncr rama-card .slot{overflow:visible}
 span.anchor{position:relative;display:inline-flex}
@@ -2001,7 +2015,7 @@ main:focus{outline:none}
 .rep-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:var(--rama-space-16);padding:var(--rama-space-8) 0;background:var(--rama-bg-default-white);font-size:14px;line-height:20px;color:var(--rama-text-muted)}
 .rep-bar #repPag{min-width:120px;text-align:center;color:var(--rama-text-default-black);font-weight:var(--rama-weight-semibold)}
 .rep-aviso{margin-bottom:var(--rama-space-12)}
-#repHojas{padding:16px;overflow:visible;align-items:flex-start;width:max-content;min-width:100%;box-sizing:border-box}
+#repHojas{padding:16px;overflow:visible;align-items:center;box-sizing:border-box}
 #repHojas .hoja.ncr{flex:none;width:2320px;max-width:none;height:1640px;gap:12px;color:var(--rama-text-default-black)}
 .hoja.ncr .h-top{align-items:center}
 .hoja.ncr .h-marca{display:flex;align-items:center;gap:16px}
@@ -2043,10 +2057,9 @@ main:focus{outline:none}
 .com-texto{margin:var(--rama-space-8) 0 0;font-size:14px;line-height:20px;color:var(--rama-text-default-black);overflow-wrap:anywhere}
 .com-fecha{margin:var(--rama-space-8) 0 0;font-size:12px;line-height:16px;color:var(--rama-text-muted)}
 .rep-alcance{font-weight:var(--rama-weight-regular);font-size:12px;color:var(--rama-text-muted)}
-/* Documento de 27 columnas: encabezado y resumen quedan a la vista; la barra de páginas no se va con el desplazamiento lateral */
-.rep-bar,.rep-aviso{left:0}
+/* Documento de 27 columnas: la hoja A3 completa se reduce al ancho del visor (como una página del PDF);
+   encabezado, parámetros, resumen y pie ocupan todo el ancho de la hoja, igual que la tabla */
 .rep-bar{position:sticky}
-.hoja.ncr .h-top,.hoja.ncr .rep-sec,.hoja.ncr h2,.hoja.ncr .rep-nota,.hoja.ncr .pie,.hoja.ncr .rep-vacio.grande{position:sticky;left:32px;box-sizing:border-box;width:var(--rep-vis,1320px);max-width:var(--rep-vis,1320px)}
 .hoja table.rep-t.res{border-collapse:separate;border-spacing:0;font-size:12px;line-height:16px}
 .rep-t.res thead th{padding:6px;vertical-align:bottom;border-bottom:1px solid var(--rama-border-default)}
 .rep-t.res thead th.grp{text-align:center;border-left:1px solid var(--rama-border-default);border-right:1px solid var(--rama-border-default)}
@@ -2063,11 +2076,8 @@ main:focus{outline:none}
 .rep-t.res thead th.c-num,.rep-t.res .reg td.c-num{text-align:center}
 .rep-t.res .reg .vcx{padding-left:4px;padding-right:4px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rep-t.res .reg .vc-n.viol{font-weight:700;text-decoration:underline;text-underline-offset:2px}
-/* Ítem y Área organizativa fijos al desplazarse de lado */
-.rep-t.res thead tr:first-child th:nth-child(-n+2),.rep-t.res .reg td:nth-child(-n+2){position:sticky;left:0;z-index:2}
-.rep-t.res thead tr:first-child th:nth-child(2),.rep-t.res .reg td:nth-child(2){left:40px;box-shadow:1px 0 0 var(--rama-border-default)}
-.rep-t.res thead tr:first-child th:nth-child(-n+2){background:var(--rama-bg-subtle)}
-#mRepBody{width:max-content;min-width:100%}
+/* Línea que separa Ítem y Área organizativa del resto de columnas */
+.rep-t.res thead tr:first-child th:nth-child(2),.rep-t.res .reg td:nth-child(2){box-shadow:1px 0 0 var(--rama-border-default)}
 .rep-bar{box-sizing:border-box}
 #mRep .content{padding-left:0;padding-right:0}
 .rep-bar{padding-left:var(--rama-space-24);padding-right:var(--rama-space-24)}
@@ -2075,9 +2085,6 @@ main:focus{outline:none}
 .rep-total b{color:var(--rama-text-default-black);font-weight:var(--rama-weight-bold)}
 .rep-total{min-width:0}
 .rep-bar .pgs{flex:none;margin-left:auto}
-.rep-t.res thead th{position:sticky;top:var(--rep-top,0px);z-index:3}
-.rep-t.res thead .sub th{top:var(--rep-top2,0px)}
-.rep-t.res thead tr:first-child th:nth-child(-n+2){z-index:4}
 
 /* «Ver reporte» debajo del filtro e indicadores en tarjetas (mismo patrón que Resumen de operación) */
 .ver-reporte{display:flex;justify-content:flex-end;margin:0 0 var(--rama-space-16)}

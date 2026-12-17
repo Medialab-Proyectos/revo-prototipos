@@ -1497,7 +1497,7 @@ rama-label{display:inline-flex;align-items:center;gap:4px}
 .label-tip:hover{color:var(--rama-text-information)}
 .label-tip:focus-visible{outline:2px solid var(--rama-text-information);outline-offset:2px}
 .lab-row{display:inline-flex;align-items:center;gap:4px}
-.res-table th:nth-child(4),.res-table td:nth-child(4){min-width:170px;overflow-wrap:anywhere}
+.res-table th:nth-child(4),.res-table td:nth-child(4){min-width:110px;overflow-wrap:anywhere}
 .ctl .label-tip{margin-left:6px}
 .rama-tooltip.wrap{white-space:normal;width:max-content;max-width:300px;text-align:left}
 .rama-tooltip{position:fixed;z-index:600;pointer-events:none;box-sizing:border-box;padding:var(--rama-space-4) 6px;border-radius:0;background:var(--rama-neutral-50);border:var(--rama-border-width-thin) solid var(--rama-text-complementary);color:var(--rama-text-muted);font:var(--rama-weight-regular) 12px/16px var(--rama-font);white-space:nowrap;transform:translate(-50%,-100%);margin-top:-4px}
@@ -1550,11 +1550,11 @@ aside.config{max-height:none;overflow:visible;position:static}
 .res-meta{margin:8px 0 0;color:var(--rama-text-muted);line-height:24px}
 .res-table table{width:100%;table-layout:auto}
 .res-table td,.res-table th{white-space:normal}
-.res-table td:nth-child(2){min-width:230px}
+.res-table td:nth-child(2){min-width:210px}
 .res-table td:nth-child(3){min-width:150px}
 .res-table td:nth-child(4){color:var(--rama-text-muted);font-size:14px;word-break:break-all;max-width:220px}
 .res-table thead th{position:sticky;top:0;z-index:2;background:var(--rama-bg-subtle)}
-.res-table .scroller{max-height:420px;overflow-y:auto;overflow-x:hidden}
+.res-table .scroller{overflow-x:hidden}
 .tabla-res .scroller{overflow-x:auto;overflow-y:hidden}
 .tabla-res thead th{position:sticky;top:0;z-index:2;background:var(--rama-bg-subtle)}
 body.vista-tabla .layout{grid-template-columns:1fr}
@@ -1798,7 +1798,11 @@ rama-modal .modal.form{max-height:calc(100vh - 48px)}
 .tags-row{display:flex;flex-wrap:wrap;gap:8px}
 .tags-row:empty{display:none}
 .res-head{margin:0 0 8px}
-.res-table .scroller{max-height:340px;overflow:auto}
+/* Un solo desplazamiento: la lista crece con sus filas y baja con el modal; el encabezado queda fijo arriba del modal */
+.res-table .scroller{overflow:visible}
+.res-table .wrap{overflow:clip}
+rama-modal .res-table thead th{top:calc(-1 * var(--rama-space-16))}
+@media (max-width:1000px){.res-table .scroller{overflow-x:auto;overflow-y:hidden}}
 .res-table th.cb-h{width:56px}
 rama-table tr.row.on td{background:var(--rama-primary-50)}
 rama-table tr.row.dis td{color:var(--rama-text-muted)}
