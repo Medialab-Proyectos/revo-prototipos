@@ -1293,6 +1293,12 @@ rama-datepicker .control.filled{color: var(--rama-text-default-black);}
 rama-datepicker .control rama-icon{color: var(--rama-text-default-black);}
 rama-datepicker .txt{flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 rama-datepicker .anchor{position: relative;}
+rama-datepicker.is-clearable .control.filled .txt{margin-right: 28px;}
+rama-datepicker .clear{position: absolute; top: 50%; right: calc(var(--rama-space-20) + 20px + var(--rama-space-8)); transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rama-radius-xs); background: transparent; color: var(--rama-text-muted); cursor: pointer;}
+rama-datepicker .clear:hover{background: var(--rama-bg-subtle); color: var(--rama-text-default-black);}
+rama-datepicker .clear:focus-visible{outline: none; box-shadow: var(--rama-focus-ring);}
+rama-datepicker.size-small .clear{right: calc(var(--rama-space-12) + 20px + var(--rama-space-8));}
 rama-datepicker .field:not(.error) .control:not(:disabled):not(.open):hover{border-color: var(--rama-border-primary-emphasis);}
 rama-datepicker .control.open, rama-datepicker .control:focus-visible{outline: none; border-color: var(--rama-border-primary); box-shadow: var(--rama-focus-ring);}
 rama-datepicker .lower{font: var(--rama-weight-regular) 14px/16px var(--rama-font); color: var(--rama-text-subtle);}
@@ -1497,7 +1503,7 @@ rama-label{display:inline-flex;align-items:center;gap:4px}
 .label-tip:hover{color:var(--rama-text-information)}
 .label-tip:focus-visible{outline:2px solid var(--rama-text-information);outline-offset:2px}
 .lab-row{display:inline-flex;align-items:center;gap:4px}
-.res-table th:nth-child(4),.res-table td:nth-child(4){min-width:170px;overflow-wrap:anywhere}
+.res-table th:nth-child(4),.res-table td:nth-child(4){min-width:110px;overflow-wrap:anywhere}
 .ctl .label-tip{margin-left:6px}
 .rama-tooltip.wrap{white-space:normal;width:max-content;max-width:300px;text-align:left}
 .rama-tooltip{position:fixed;z-index:600;pointer-events:none;box-sizing:border-box;padding:var(--rama-space-4) 6px;border-radius:0;background:var(--rama-neutral-50);border:var(--rama-border-width-thin) solid var(--rama-text-complementary);color:var(--rama-text-muted);font:var(--rama-weight-regular) 12px/16px var(--rama-font);white-space:nowrap;transform:translate(-50%,-100%);margin-top:-4px}
@@ -1550,11 +1556,11 @@ aside.config{max-height:none;overflow:visible;position:static}
 .res-meta{margin:8px 0 0;color:var(--rama-text-muted);line-height:24px}
 .res-table table{width:100%;table-layout:auto}
 .res-table td,.res-table th{white-space:normal}
-.res-table td:nth-child(2){min-width:230px}
+.res-table td:nth-child(2){min-width:210px}
 .res-table td:nth-child(3){min-width:150px}
 .res-table td:nth-child(4){color:var(--rama-text-muted);font-size:14px;word-break:break-all;max-width:220px}
 .res-table thead th{position:sticky;top:0;z-index:2;background:var(--rama-bg-subtle)}
-.res-table .scroller{max-height:420px;overflow-y:auto;overflow-x:hidden}
+.res-table .scroller{overflow-x:hidden}
 .tabla-res .scroller{overflow-x:auto;overflow-y:hidden}
 .tabla-res thead th{position:sticky;top:0;z-index:2;background:var(--rama-bg-subtle)}
 body.vista-tabla .layout{grid-template-columns:1fr}
@@ -1798,7 +1804,17 @@ rama-modal .modal.form{max-height:calc(100vh - 48px)}
 .tags-row{display:flex;flex-wrap:wrap;gap:8px}
 .tags-row:empty{display:none}
 .res-head{margin:0 0 8px}
-.res-table .scroller{max-height:340px;overflow:auto}
+/* Un solo desplazamiento: la lista crece con sus filas y baja con el modal; el encabezado queda fijo arriba del modal */
+.res-table .scroller{overflow:visible}
+.res-table .wrap{overflow:clip}
+rama-modal .res-table thead th{top:calc(-1 * var(--rama-space-16))}
+@media (max-width:1000px){.res-table .scroller{overflow-x:auto;overflow-y:hidden}}
+/* Encabezado que acompaña al modal en tableta y celular (encabezadoModal en runtime.js): por encima de las filas y con la línea de abajo */
+rama-modal .res-table thead th.flota{z-index:4;box-shadow:inset 0 -1px 0 var(--rama-border-default)}
+rama-modal rama-table.res-table.desplaza thead th.flota:nth-child(-n+2){z-index:5}
+/* En celular el subtítulo ocupa dos líneas: el encabezado del modal no se encoge (si no, el contenido lo tapa) */
+rama-modal .form > .head{flex-shrink:0}
+rama-modal rama-table.res-table.desplaza thead th.flota:nth-child(2){box-shadow:inset 0 -1px 0 var(--rama-border-default),1px 0 0 var(--rama-border-default)}
 .res-table th.cb-h{width:56px}
 rama-table tr.row.on td{background:var(--rama-primary-50)}
 rama-table tr.row.dis td{color:var(--rama-text-muted)}
@@ -2047,8 +2063,8 @@ main:focus{outline:none}
 .rep-t .reg b{display:block;font-weight:600}
 .rep-t .reg .s{display:block;font-size:11px;line-height:15px;color:var(--rama-text-muted)}
 .rep-t .reg rama-badge .badge{white-space:nowrap}
-.rep-t .reg .c-com-doc rama-button .btn{height:24px;min-width:32px;padding:0 8px;font-size:13px}
-.rep-t .reg .c-com-doc rama-button .label{text-decoration:underline;text-underline-offset:2px}
+.rep-t .reg :is(.c-com-doc,.c-acc-doc) rama-button .btn{height:24px;min-width:32px;padding:0 8px;font-size:13px}
+.rep-t .reg :is(.c-com-doc,.c-acc-doc) rama-button .label{text-decoration:underline;text-underline-offset:2px}
 .hoja.ncr .rep-vacio{margin:0;font-size:11px;line-height:15px;color:var(--rama-text-muted)}
 /* «Ver comentario» */
 .com-item{display:flex;gap:var(--rama-space-16);align-items:flex-start;padding-bottom:var(--rama-space-12);border-bottom:1px dashed var(--rama-border-inset)}
@@ -2117,6 +2133,28 @@ main:focus{outline:none}
 .g-tip{position:absolute;z-index:2;transform:translate(14px,-50%);min-width:190px;padding:var(--rama-space-8) var(--rama-space-12);pointer-events:none;background:var(--rama-bg-default-white);border:var(--rama-border-width-thin) solid var(--rama-border-default);border-radius:var(--rama-radius-small);box-shadow:var(--rama-shadow-small)}
 .g-tip.izq{transform:translate(calc(-100% - 14px),-50%)}
 .g-tip p{display:flex;align-items:center;margin:0;white-space:nowrap;font-size:14px;line-height:20px}.g-tip .suave{color:var(--rama-text-muted)}.g-tip .fuerte{font-weight:var(--rama-weight-bold)}
+/* ── Acciones asociadas: la cantidad abre un modal (antes llevaba a Análisis Operacional) ── */
+.lnk-btn{appearance:none;background:none;border:0;margin:0;font:inherit;font-weight:var(--rama-weight-semibold);color:var(--rama-text-link,var(--rama-text-information));text-decoration:underline;cursor:pointer}
+.lnk-btn:focus-visible{outline:none;box-shadow:var(--rama-focus-ring);border-radius:var(--rama-radius-4,4px)}
+#mAcc .modal{max-width:calc(100vw - 16px)}
+.acc-n{margin:0 0 var(--rama-space-12);font-size:14px;line-height:20px;color:var(--rama-text-default-black)}
+rama-table.tabla-acc{display:block}
+.tabla-acc .scroller{overflow:visible}
+rama-table.tabla-acc table{width:100%;table-layout:auto}
+rama-table.tabla-acc :is(th,td){white-space:normal}
+rama-table.tabla-acc td.acc-t{min-width:200px}
+rama-table.tabla-acc td.nw{white-space:nowrap}
+/* Celular: cada acción es una tarjeta con la etiqueta de cada dato (sin desplazamiento lateral) */
+@media (max-width:640px){
+  .tabla-acc .wrap{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .tabla-acc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tabla-acc table,.tabla-acc tbody,.tabla-acc tr,.tabla-acc td{display:block;width:auto;min-width:0}
+  .tabla-acc tr.row{border:var(--rama-border-width-thin) solid var(--rama-border-default);border-radius:var(--rama-radius-8,8px);padding:var(--rama-space-12) var(--rama-space-16);margin-bottom:var(--rama-space-12);background:var(--rama-bg-default-white)}
+  .tabla-acc tr.row td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--rama-space-8);align-items:center;height:auto;min-height:0;padding:var(--rama-space-4) 0;border:0;background:none}
+  .tabla-acc tr.row td::before{content:attr(data-l);font-size:12px;line-height:16px;font-weight:var(--rama-weight-semibold);color:var(--rama-text-muted)}
+  .tabla-acc tr.row td.acc-t{display:block;min-width:0;padding-bottom:var(--rama-space-8);font-weight:var(--rama-weight-bold)}
+  .tabla-acc tr.row td.acc-t::before{content:none}
+}
 
 /* Rondas digitadas · sobre ncr.css (barra de filtros, tabla, barra de la tabla, vista previa, comentario) */
 .tabla-rd th .h-sub{display:block;font-weight:var(--rama-weight-regular);font-size:12px;line-height:16px;color:var(--rama-text-muted);white-space:nowrap}
@@ -2623,7 +2661,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Tab' || !document.que
 let TIP = null;
 
 function initTooltips(root){ root.querySelectorAll('[data-tooltip]').forEach(b => { if (b._tt) return; b._tt = 1;
-  const show = () => { TIP?.remove(); TIP = document.createElement('div'); TIP.className = 'rama-tooltip' + (b.dataset.tooltip.length > 40 ? ' wrap' : ''); TIP.textContent = b.dataset.tooltip; document.body.appendChild(TIP); const r = b.getBoundingClientRect(), w2 = TIP.offsetWidth / 2; TIP.style.left = Math.min(innerWidth - w2 - 8, Math.max(w2 + 8, r.left + r.width/2)) + 'px'; TIP.style.top = r.top + 'px'; };
+  const show = () => { TIP?.remove(); TIP = null; if (!b.dataset.tooltip) return; TIP = document.createElement('div'); TIP.className = 'rama-tooltip' + (b.dataset.tooltip.length > 40 ? ' wrap' : ''); TIP.textContent = b.dataset.tooltip; document.body.appendChild(TIP); const r = b.getBoundingClientRect(), w2 = TIP.offsetWidth / 2; TIP.style.left = Math.min(innerWidth - w2 - 8, Math.max(w2 + 8, r.left + r.width/2)) + 'px'; TIP.style.top = r.top + 'px'; };
   const hide = () => { TIP?.remove(); TIP = null; }; b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide); }); }
 
 /* ═══ Ncr-Incidentes · rediseño Rama (tema Ecopetrol) ═══
@@ -2735,12 +2773,20 @@ REG.forEach(r => { if (r.crit === 'RON-Estado'){ r.t = {...r.t, nom:'Ronda de in
 
 /* Acciones asociadas: las que se crean al documentar (formulario «Crear o documentar una acción asociada» de Mis responsabilidades:
    descripción, tipo y fecha límite). Asignación fija por registro, sin alterar las cifras del reporte. */
-const ACC_TIPOS = ['Seguridad Procesos', 'Integridad Mec.', 'Disponibilidad'];
+const ACC_TIPOS = ['Seguridad de Procesos', 'Integridad', 'Disponibilidad'];  /* bloques de Análisis Operacional */
 const ACC_TXT = {PPROD:'Ajustar el punto de operación con Producción y verificar en la siguiente ronda', MELECT:'Revisar arrancador y protecciones del motor', MMECAN:'Cambiar el sello mecánico de la bomba',
   INSTR:'Calibrar el transmisor de la variable', IFACILI:'Inspeccionar la línea y los soportes de la facilidad', ING:'Evaluar con Ingeniería la ventana operativa de la tarea', DISE:'Solicitar revisión del diseño del sistema',
   PRODLIMPIA:'Verificar la dosificación de productos de limpieza', HUM:'Reforzar el procedimiento con el personal del turno', LOPC:'Verificar válvula de alivio y contención del equipo'};
 REG.forEach(r => { const h = (r.id * 2654435761 >>> 0) % 100; if (r.causa && h < 45)
   r.acc = {n:1 + h % 3, desc:ACC_TXT[r.causa] || 'Verificar la condición en la siguiente ronda', tipo:ACC_TIPOS[h % 3], lim:new Date(r.gen.getFullYear(), r.gen.getMonth(), r.gen.getDate() + 3 + h % 12)}; });
+/* Lista de cada acción para el modal «Acciones asociadas»: mismas columnas que la tabla de acciones del acta de Análisis Operacional
+   (Acción, Bloque, Responsable, F. límite, Estado) y mismos estados: Abierta, En validación, Vencida, Cerrada. Responsables por cargo. */
+const ACC_MAS = ['Registrar el seguimiento en la entrega de turno', 'Verificar la condición en la siguiente ronda', 'Actualizar el análisis de causa con el resultado de la inspección'];
+const ACC_RESP = ['Supervisor Estación Castilla 2', 'Ingeniero de Procesos', 'Coordinador Producción Castilla', 'Operador Área Bombas', 'Ingeniero de Integridad'];
+REG.forEach(r => { if (!r.acc) return; const h = (r.id * 2654435761 >>> 0) % 997;
+  r.acc.lista = Array.from({length:r.acc.n}, (_, i) => { const lim = new Date(r.acc.lim.getTime() + i * 4 * DAY);
+    const est = r.estado === 'Cerrado' && i === 0 ? 'Cerrada' : (h + i) % 4 === 1 ? 'En validación' : lim < HOY ? 'Vencida' : 'Abierta';
+    return {acc:i ? ACC_MAS[(h + i) % ACC_MAS.length] : r.acc.desc, bloque:ACC_TIPOS[(h + i) % 3], resp:ACC_RESP[(h + i * 2) % ACC_RESP.length], lim, est}; }); });
 
 /* ═══ Componentes del Storybook de Rama en HTML estático: mismo markup que el template Angular de cada componente
    (rama-autocomplete + rama-dropdown-list + rama-tag, rama-search-input con su Search menu, rama-datepicker + rama-calendar en
@@ -2771,7 +2817,7 @@ function acPintar(k, foco){ const h = document.getElementById('host_' + k); if (
   document.getElementById('ac_' + k + '-o' + AC[k].active)?.scrollIntoView({block:'nearest'}); }
 function acAbrir(k){ cerrarComponentes(k); const a = AC[k]; if (a.open) return; a.q = ''; a.open = true; const v = a.multiple ? acV(k) : [acV(k)]; a.active = acFiltradas(k).findIndex(o => v.includes(o.value)); acPintar(k, true); }
 function acCerrar(k, foco){ const a = AC[k]; if (!a.open) return; a.open = false; a.q = ''; a.active = -1; acPintar(k, foco); }
-function acCaja(e, k){ if (e.target.closest('rama-tag .close') || e.target.closest('.chevron')) return; if (e.target.tagName !== 'INPUT') e.preventDefault(); acAbrir(k); }
+function acCaja(e, k){ if (e.target.closest('rama-tag .close') || e.target.closest('.chevron')) return; /* al abrir se repinta el campo: el foco lo pone acPintar, no el clic (si no, se pierde y no se puede escribir) */ if (e.target.tagName !== 'INPUT' || !AC[k].open) e.preventDefault(); acAbrir(k); }
 function acEscribir(k, t){ const a = AC[k]; a.q = t; a.open = true; a.active = acFiltradas(k).length ? 0 : -1; acPintar(k, true); }
 function acActivo(k, i){ AC[k].active = i; document.querySelectorAll(`#host_${k} .item`).forEach((el, j) => el.classList.toggle('active', j === i)); }
 function acElegir(k, i){ const a = AC[k], o = acFiltradas(k)[i]; if (!o) return;
@@ -3290,7 +3336,8 @@ function exportar(fmt){ cerrarMenu(); const p = paginaActual(), k = p.filas.leng
 function cerrarConf(){ const m = document.getElementById('mConf'); if (!m.classList.contains('open')) return; m.classList.remove('open'); EXP_ORIGEN?.focus?.({preventScroll:true}); }
 function confirmarExportar(fmt){ const p = paginaActual(), k = p.filas.length; cerrarConf();
   toast(`Se descargó rondas-digitadas_${HOY_ISO}.${fmt} con ${k < p.n ? `${k} de ${p.n} rondas (página ${p.pag} de ${p.tp})` : k === 1 ? '1 ronda' : 'las ' + k + ' rondas'}.`); }
-document.addEventListener('click', e => { if (MENU && !e.target.closest('.anchor')) cerrarMenu(); });
+/* El menú (Exportar, orden) se cierra con un clic fuera de SU botón: los filtros también usan .anchor y se repintan al abrir */
+document.addEventListener('pointerdown', e => { if (MENU && !(MENU.parentElement && MENU.parentElement.contains(e.target))) cerrarMenu(); }, true);
 
 function pintarFiltros(){ document.getElementById('filtros').innerHTML = htmlFiltros(); initTooltips(document.getElementById('filtros')); }
 function pintarResultados(){ document.getElementById('resultados').innerHTML = htmlResultados(); initTooltips(document.getElementById('resultados')); medirTabla(); fijarEncabezado();

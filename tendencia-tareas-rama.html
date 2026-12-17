@@ -1293,6 +1293,12 @@ rama-datepicker .control.filled{color: var(--rama-text-default-black);}
 rama-datepicker .control rama-icon{color: var(--rama-text-default-black);}
 rama-datepicker .txt{flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 rama-datepicker .anchor{position: relative;}
+rama-datepicker.is-clearable .control.filled .txt{margin-right: 28px;}
+rama-datepicker .clear{position: absolute; top: 50%; right: calc(var(--rama-space-20) + 20px + var(--rama-space-8)); transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rama-radius-xs); background: transparent; color: var(--rama-text-muted); cursor: pointer;}
+rama-datepicker .clear:hover{background: var(--rama-bg-subtle); color: var(--rama-text-default-black);}
+rama-datepicker .clear:focus-visible{outline: none; box-shadow: var(--rama-focus-ring);}
+rama-datepicker.size-small .clear{right: calc(var(--rama-space-12) + 20px + var(--rama-space-8));}
 rama-datepicker .field:not(.error) .control:not(:disabled):not(.open):hover{border-color: var(--rama-border-primary-emphasis);}
 rama-datepicker .control.open, rama-datepicker .control:focus-visible{outline: none; border-color: var(--rama-border-primary); box-shadow: var(--rama-focus-ring);}
 rama-datepicker .lower{font: var(--rama-weight-regular) 14px/16px var(--rama-font); color: var(--rama-text-subtle);}
@@ -3365,7 +3371,7 @@ function renderSI(){
 }
 function toggleCarpeta(k){ M.abiertos.has(k) ? M.abiertos.delete(k) : M.abiertos.add(k); renderSI(); }
 function pickEquipo(v){ M.equipos.has(v) ? M.equipos.delete(v) : M.equipos.add(v); resumenSI(); renderSI(); document.querySelector(`#qEquipo .row[data-v="${CSS.escape(v)}"]`)?.focus(); buscarTareas(); }
-function resumenSI(){ const b = document.getElementById('qEquipoBtn'), t = b.querySelector('.text'), sel = [...M.equipos], txt = sel.join(', '); t.textContent = txt || t.dataset.ph; t.classList.toggle('placeholder', !txt); if (txt){ b.dataset.tooltip = txt; b.setAttribute('aria-label', (ES_EQ ? 'Área organizativa: ' : 'Equipo: ') + txt); } else { delete b.dataset.tooltip; b.setAttribute('aria-label', ES_EQ ? 'Área organizativa: todas las áreas' : 'Equipo: todos los equipos'); } b._tt = 0; initTooltips(b.parentElement); }
+function resumenSI(){ const b = document.getElementById('qEquipoBtn'), t = b.querySelector('.text'), sel = [...M.equipos], txt = sel.join(', '); t.textContent = txt || t.dataset.ph; t.classList.toggle('placeholder', !txt); if (txt){ b.dataset.tooltip = txt; b.setAttribute('aria-label', (ES_EQ ? 'Área organizativa: ' : 'Equipo: ') + txt); } else { delete b.dataset.tooltip; b.setAttribute('aria-label', ES_EQ ? 'Área organizativa: todas las áreas' : 'Equipo: todos los equipos'); } initTooltips(b.parentElement); }
 function pickEquipoTag(v){ M.equipos.delete(v); resumenSI(); if (SI_OPEN) renderSI(); buscarTareas(); }
 document.addEventListener('mousedown', e => { if (SI_OPEN && !document.getElementById('qEquipo').contains(e.target)) cerrarSI(); });
 
@@ -3434,7 +3440,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Tab' || !document.que
   const i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : (i === -1 || i === f.length - 1)){ e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
 let TIP = null;
 function initTooltips(root){ root.querySelectorAll('[data-tooltip]').forEach(b => { if (b._tt) return; b._tt = 1;
-  const show = () => { TIP?.remove(); TIP = document.createElement('div'); TIP.className = 'rama-tooltip' + (b.dataset.tooltip.length > 40 ? ' wrap' : ''); TIP.textContent = b.dataset.tooltip; document.body.appendChild(TIP); const r = b.getBoundingClientRect(), w2 = TIP.offsetWidth / 2; TIP.style.left = Math.min(innerWidth - w2 - 8, Math.max(w2 + 8, r.left + r.width/2)) + 'px'; TIP.style.top = r.top + 'px'; };
+  const show = () => { TIP?.remove(); TIP = null; if (!b.dataset.tooltip) return; TIP = document.createElement('div'); TIP.className = 'rama-tooltip' + (b.dataset.tooltip.length > 40 ? ' wrap' : ''); TIP.textContent = b.dataset.tooltip; document.body.appendChild(TIP); const r = b.getBoundingClientRect(), w2 = TIP.offsetWidth / 2; TIP.style.left = Math.min(innerWidth - w2 - 8, Math.max(w2 + 8, r.left + r.width/2)) + 'px'; TIP.style.top = r.top + 'px'; };
   const hide = () => { TIP?.remove(); TIP = null; }; b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide); }); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (document.querySelector('#menuLegacy .scrim.open')){ cerrarMenu2(); return; } if (MENU){ cerrarMenu(); return; } if (document.querySelector('body > rama-dropdown-list, rama-datepicker .panel')) return; if (SI_OPEN) return cerrarSI(); if (document.getElementById('mDesc').classList.contains('open')) return cerrarDescarga(); if (document.getElementById('mTareas').classList.contains('open')) return cerrarModalTareas(); cerrarPanel('pDetalle'); } });
 document.querySelectorAll('input[name="modo"]').forEach(r => r.addEventListener('change', () => { S.modo = r.value;
@@ -3640,7 +3646,7 @@ syncAll();
     if(e.key==='ArrowDown'){ e.preventDefault(); setActive(ai+1); }
     else if(e.key==='ArrowUp'){ e.preventDefault(); setActive(ai<0?vis.length-1:ai-1); }
     else if(e.key==='Enter'){ e.preventDefault(); if(ai>=0) choose(vis[ai]); }
-    else if(e.key==='Escape' || e.key==='Tab'){ e.preventDefault(); close(true); } }
+    else if(e.key==='Escape' || e.key==='Tab'){ e.preventDefault(); if(e.key==='Escape') e.stopPropagation(); close(true); } }
   document.addEventListener('mousedown',function(e){
     var sel=e.target.closest && e.target.closest('rama-input select.control');
     if(sel){ e.preventDefault(); if(cur && cur.sel===sel) close(true); else { sel.focus(); open(sel); } return; }

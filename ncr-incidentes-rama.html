@@ -1293,6 +1293,12 @@ rama-datepicker .control.filled{color: var(--rama-text-default-black);}
 rama-datepicker .control rama-icon{color: var(--rama-text-default-black);}
 rama-datepicker .txt{flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 rama-datepicker .anchor{position: relative;}
+rama-datepicker.is-clearable .control.filled .txt{margin-right: 28px;}
+rama-datepicker .clear{position: absolute; top: 50%; right: calc(var(--rama-space-20) + 20px + var(--rama-space-8)); transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rama-radius-xs); background: transparent; color: var(--rama-text-muted); cursor: pointer;}
+rama-datepicker .clear:hover{background: var(--rama-bg-subtle); color: var(--rama-text-default-black);}
+rama-datepicker .clear:focus-visible{outline: none; box-shadow: var(--rama-focus-ring);}
+rama-datepicker.size-small .clear{right: calc(var(--rama-space-12) + 20px + var(--rama-space-8));}
 rama-datepicker .field:not(.error) .control:not(:disabled):not(.open):hover{border-color: var(--rama-border-primary-emphasis);}
 rama-datepicker .control.open, rama-datepicker .control:focus-visible{outline: none; border-color: var(--rama-border-primary); box-shadow: var(--rama-focus-ring);}
 rama-datepicker .lower{font: var(--rama-weight-regular) 14px/16px var(--rama-font); color: var(--rama-text-subtle);}
@@ -2595,7 +2601,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Tab' || !document.que
 let TIP = null;
 
 function initTooltips(root){ root.querySelectorAll('[data-tooltip]').forEach(b => { if (b._tt) return; b._tt = 1;
-  const show = () => { TIP?.remove(); TIP = document.createElement('div'); TIP.className = 'rama-tooltip' + (b.dataset.tooltip.length > 40 ? ' wrap' : ''); TIP.textContent = b.dataset.tooltip; document.body.appendChild(TIP); const r = b.getBoundingClientRect(), w2 = TIP.offsetWidth / 2; TIP.style.left = Math.min(innerWidth - w2 - 8, Math.max(w2 + 8, r.left + r.width/2)) + 'px'; TIP.style.top = r.top + 'px'; };
+  const show = () => { TIP?.remove(); TIP = null; if (!b.dataset.tooltip) return; TIP = document.createElement('div'); TIP.className = 'rama-tooltip' + (b.dataset.tooltip.length > 40 ? ' wrap' : ''); TIP.textContent = b.dataset.tooltip; document.body.appendChild(TIP); const r = b.getBoundingClientRect(), w2 = TIP.offsetWidth / 2; TIP.style.left = Math.min(innerWidth - w2 - 8, Math.max(w2 + 8, r.left + r.width/2)) + 'px'; TIP.style.top = r.top + 'px'; };
   const hide = () => { TIP?.remove(); TIP = null; }; b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide); }); }
 
 /* ═══ Ncr-Incidentes · rediseño Rama (tema Ecopetrol) ═══
@@ -2751,7 +2757,7 @@ function acPintar(k, foco){ const h = document.getElementById('host_' + k); if (
   document.getElementById('ac_' + k + '-o' + AC[k].active)?.scrollIntoView({block:'nearest'}); }
 function acAbrir(k){ cerrarComponentes(k); const a = AC[k]; if (a.open) return; a.q = ''; a.open = true; const v = a.multiple ? acV(k) : [acV(k)]; a.active = acFiltradas(k).findIndex(o => v.includes(o.value)); acPintar(k, true); }
 function acCerrar(k, foco){ const a = AC[k]; if (!a.open) return; a.open = false; a.q = ''; a.active = -1; acPintar(k, foco); }
-function acCaja(e, k){ if (e.target.closest('rama-tag .close') || e.target.closest('.chevron')) return; if (e.target.tagName !== 'INPUT') e.preventDefault(); acAbrir(k); }
+function acCaja(e, k){ if (e.target.closest('rama-tag .close') || e.target.closest('.chevron')) return; /* al abrir se repinta el campo: el foco lo pone acPintar, no el clic (si no, se pierde y no se puede escribir) */ if (e.target.tagName !== 'INPUT' || !AC[k].open) e.preventDefault(); acAbrir(k); }
 function acEscribir(k, t){ const a = AC[k]; a.q = t; a.open = true; a.active = acFiltradas(k).length ? 0 : -1; acPintar(k, true); }
 function acActivo(k, i){ AC[k].active = i; document.querySelectorAll(`#host_${k} .item`).forEach((el, j) => el.classList.toggle('active', j === i)); }
 function acElegir(k, i){ const a = AC[k], o = acFiltradas(k)[i]; if (!o) return;
@@ -3302,7 +3308,8 @@ function exportar(fmt){ cerrarMenu(); const p = paginaActual(), k = p.filas.leng
 function cerrarConf(){ const m = document.getElementById('mConf'); if (!m.classList.contains('open')) return; m.classList.remove('open'); EXP_ORIGEN?.querySelector?.('button')?.focus({preventScroll:true}) ?? EXP_ORIGEN?.focus?.({preventScroll:true}); }
 function confirmarExportar(fmt){ const p = paginaActual(), k = p.filas.length; cerrarConf();
   toast(`Se descargó ncr-incidentes_2026-06-16.${fmt} con ${k < p.n ? `${k} de ${p.n} registros (página ${p.pag} de ${p.tp})` : k === 1 ? '1 registro' : 'los ' + k + ' registros'}.`, '¡Archivo descargado con éxito!'); }
-document.addEventListener('click', e => { if (MENU && !e.target.closest('.anchor')) cerrarMenu(); });
+/* El menú (Exportar, orden) se cierra con un clic fuera de SU botón: los filtros también usan .anchor y se repintan al abrir */
+document.addEventListener('pointerdown', e => { if (MENU && !(MENU.parentElement && MENU.parentElement.contains(e.target))) cerrarMenu(); }, true);
 
 /* ═══ Pintar ═══ */
 const ORIGENES = {'dash-ncr':['Dashboard de gestión', '«NCR e Incidentes» · Ver reporte completo']};
