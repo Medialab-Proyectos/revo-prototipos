@@ -1470,7 +1470,7 @@ rama-table td.bq-sub{padding-left:var(--rama-space-32);color:var(--rama-text-mut
 .sd-header h2{font:var(--rama-weight-bold) 30px/36px var(--rama-font);letter-spacing:0;color:var(--rama-text-default-black)}
 .sd-eyebrow{font:var(--rama-weight-semibold) 12px/16px var(--rama-font);color:var(--rama-text-muted)}
 rama-tabs.sd-tabs-host{margin:16px 0}
-rama-tabs.sd-tabs-host .list{border-bottom:var(--rama-border-width-thin) solid var(--rama-border-default)}
+/* Pestañas de la sesión = Tab Principal: sin línea debajo */
 @media print{rama-topbar-legacy,.app-drawer{display:none}}
 
 /* ═══ Estilos del mockup que no son componentes (contenido de sesión/acta) ═══ */
@@ -2487,6 +2487,54 @@ document.addEventListener('click', e => {
   if (d) setTimeout(() => d.scrollTo({ top: 0, behavior: 'smooth' }), 0);
 });
 </script>
+<style id="ao-sesion-responsive">
+/* Desplegable «Bloque» de la pestaña Acciones: ancho de un campo de filtro, alineado abajo con los botones */
+/* espacio-tabs: encabezado → pestañas 32 (24 de relleno del encabezado + 8) y pestañas → contenido 24 (relleno superior del panel); en celular 24 y 16. Tokens de Rama */
+rama-tabs.sd-tabs-host{margin:var(--rama-space-8) 0 var(--rama-space-16)}
+#view-session .sd-tab-content{padding-top:var(--rama-space-24)}
+@media (max-width:599.98px){rama-tabs.sd-tabs-host{margin-top:0}#view-session .sd-tab-content{padding-top:var(--rama-space-16)}}
+#acciones-editable-controls{align-items:flex-end!important}
+#acciones-editable-controls .fld-bloque{width:280px;max-width:100%;display:flex;flex-direction:column}
+/* Etiqueta y campo a --rama-space-4, como el Input de Rama (field.styles.ts); la regla de 16 px de la barra es para los botones */
+#acciones-editable-controls > div.fld-bloque{gap:var(--rama-space-4)!important}
+/* Sesión de Análisis Operacional en tableta y celular (2026-12-17). Solo reacomoda componentes de Rama: Breadcrumb, Badge, Button, Tabs (primary) e Input con select. */
+/* Los textos .sr-only de los encabezados de tabla quedan dentro de su tabla (antes ensanchaban la página a 810 px) */
+#view-session rama-table .wrap{position:relative}
+.session-detail .sd-header > .fila-migas{grid-area:back}
+@media (max-width:899.98px){
+  /* Encabezado en una columna: migas, título y datos, y debajo «Solo guardar» y «Terminar reunión» */
+  .session-detail .sd-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"back" "head" "actions";gap:16px}
+  .session-detail .sd-actions{justify-content:flex-start;flex-wrap:wrap;gap:var(--rama-space-16)}
+  /* Pestañas Tab Principal con su tamaño de Rama (mín. 181 px), en una sola fila que se desliza de lado si no caben */
+  rama-tabs.sd-tabs-host #sd-tabs-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px;margin:-2px}
+  rama-tabs.sd-tabs-host #sd-tabs-bar .tab{flex:none}
+  /* Desplegable «Bloque» a todo el ancho; Exportar y Nueva acción en su propia fila */
+  #acciones-editable-controls{flex-direction:column;align-items:stretch!important}
+  #acciones-editable-controls .fld-bloque{width:100%}
+  #acciones-editable-controls > div:not(.fld){justify-content:flex-start!important;margin-left:0!important}
+}
+@media (max-width:599.98px){
+  .session-detail .sd-head-content h2{font-size:24px;line-height:32px}
+  .session-detail .sd-actions > rama-button{flex:1 1 0;min-width:0}
+  .session-detail .sd-actions .btn,#acciones-editable-controls > div:not(.fld) > rama-button .btn{width:100%}
+  .session-detail .sd-actions{flex-wrap:nowrap}
+  /* Datos básicos y demás campos de la sesión en una columna */
+  #view-session .sd-fields{grid-template-columns:minmax(0,1fr)!important}
+  /* «Exportar acciones» y «Nueva acción» no caben lado a lado: uno debajo del otro, a todo el ancho */
+  #acciones-editable-controls > div:not(.fld) > rama-button{flex:1 1 100%;min-width:0}
+  /* El separador «|» entre Modera y Objetivo sobra cuando Objetivo baja de línea */
+  .session-detail .sd-head-content > div:last-child > span:nth-child(2){display:none}
+}
+</style>
+<script id="ao-sesion-responsive-js">
+/* La pestaña elegida siempre queda a la vista cuando la fila de pestañas se desliza (al abrir y al cambiar de pestaña) */
+function aoTabVisible(){ const l = document.getElementById('sd-tabs-bar'); if (!l || l.scrollWidth <= l.clientWidth) return;
+  const a = l.querySelector('.tab[aria-selected="true"], .tab.selected'); if (!a) return; const r = a.getBoundingClientRect(), lr = l.getBoundingClientRect();
+  if (r.left < lr.left) l.scrollLeft -= lr.left - r.left + 8; else if (r.right > lr.right) l.scrollLeft += r.right - lr.right + 8; }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#sd-tabs-bar .tab')) requestAnimationFrame(aoTabVisible); });
+new MutationObserver(() => requestAnimationFrame(aoTabVisible)).observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:['aria-selected']});
+window.addEventListener('resize', aoTabVisible);
+</script>
 </head>
 <body>
 
@@ -2842,12 +2890,7 @@ document.addEventListener('click', e => {
 
         <!-- Filtros por bloque + botón nueva acción -->
         <div id="acciones-editable-controls" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-04);flex-wrap:wrap;gap:var(--s-03)">
-          <rama-button-group><div class="group ungrouped" role="group" aria-label="Bloques">
-            <button type="button" class="opt bloque-chip selected active" aria-pressed="true" onclick="filterBloque(this,'todas')"><span>Todos los bloques</span></button>
-            <button type="button" class="opt bloque-chip" aria-pressed="false" onclick="filterBloque(this,'seguridad')"><span>Seg. Procesos</span></button>
-            <button type="button" class="opt bloque-chip" aria-pressed="false" onclick="filterBloque(this,'integridad')"><span>Integridad</span></button>
-            <button type="button" class="opt bloque-chip" aria-pressed="false" onclick="filterBloque(this,'disponibilidad')"><span>Disponibilidad</span></button>
-          </div></rama-button-group>
+          <div class="fld fld-bloque"><rama-label class="label-primary"><label class="label" for="acc-bloque">Bloque</label></rama-label><rama-input class="size-small"><div class="box"><select class="control" id="acc-bloque" onchange="filterBloque(this.value)"><option value="todas" selected>Todos los bloques</option><option value="seguridad">Seguridad de Procesos</option><option value="integridad">Integridad</option><option value="disponibilidad">Disponibilidad</option></select><rama-icon class="rama-icon trail-icon" aria-hidden="true" data-icon="arrow-down"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g id="Arrows/arrow-down"><path id="Vector" d="M10 14C9.41667 14 8.83333 13.775 8.39167 13.3333L2.95833 7.9C2.71667 7.65833 2.71667 7.25833 2.95833 7.01667C3.2 6.775 3.6 6.775 3.84167 7.01667L9.275 12.45C9.675 12.85 10.325 12.85 10.725 12.45L16.1583 7.01667C16.4 6.775 16.8 6.775 17.0417 7.01667C17.2833 7.25833 17.2833 7.65833 17.0417 7.9L11.6083 13.3333C11.1667 13.775 10.5833 14 10 14Z" fill="currentColor"/><g id="Vector_2" opacity="0"></g></g></svg></rama-icon></div></rama-input></div>
           <div style="display:flex;gap:var(--s-02);flex-wrap:wrap">
             <rama-button><button type="button" class="btn outlined size-small" onclick="exportarAccionesCsv()"><rama-icon class="rama-icon" aria-hidden="true" data-icon="download"><svg width="20" height="20" viewBox="0 0 26 26" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g id="download"><path id="Vector" d="M6.5 12.4583L11.5858 17.5441C12.3668 18.3252 13.6332 18.3252 14.4142 17.5441L19.5 12.4583" stroke-width="1.5" stroke-miterlimit="10" stroke="currentColor"/><path id="Vector_2" d="M13 18.9583V2.70833" stroke-width="1.5" stroke-miterlimit="10" stroke="currentColor"/><path id="Vector_3" d="M3.25 22.75H22.75" stroke-width="1.5" stroke-miterlimit="10" stroke="currentColor"/></g></svg></rama-icon><span class="label">Exportar acciones</span></button></rama-button>
             <rama-button><button type="button" class="btn filled size-small" id="btn-nueva-accion" onclick="abrirNuevaAccion()"><rama-icon class="rama-icon" aria-hidden="true" data-icon="add"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g id="add"><path id="Vector" d="M15 10.625H5C4.65833 10.625 4.375 10.3417 4.375 10C4.375 9.65833 4.65833 9.375 5 9.375H15C15.3417 9.375 15.625 9.65833 15.625 10C15.625 10.3417 15.3417 10.625 15 10.625Z" fill="currentColor"/><path id="Vector_2" d="M10 15.625C9.65833 15.625 9.375 15.3417 9.375 15V5C9.375 4.65833 9.65833 4.375 10 4.375C10.3417 4.375 10.625 4.65833 10.625 5V15C10.625 15.3417 10.3417 15.625 10 15.625Z" fill="currentColor"/><g id="Vector_3" opacity="0"></g></g></svg></rama-icon><span class="label">Nueva acción</span></button></rama-button>
@@ -7690,9 +7733,8 @@ function filterByTipo(val) {
 }
 
 // ── Filtro de bloques en tab Acciones ──
-function filterBloque(btn, bloque) {
-  document.querySelectorAll('.bloque-chip').forEach(b => { b.classList.remove('active','selected'); b.setAttribute('aria-pressed','false'); });
-  btn.classList.add('active','selected'); btn.setAttribute('aria-pressed','true');
+/* Desplegable «Bloque» (Rama Input con select, como «Tipo» en la lista de sesiones): Todos los bloques, Seguridad de Procesos, Integridad o Disponibilidad */
+function filterBloque(bloque) {
   document.querySelectorAll('.accion-bloque').forEach(b => {
     b.style.display = (bloque === 'todas' || b.dataset.bloque === bloque) ? '' : 'none';
   });
