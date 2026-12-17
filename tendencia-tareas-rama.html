@@ -1690,6 +1690,13 @@ rama-dropdown-list.menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-ind
 /* Cifras de tareas de estado: barras por estado, tortas por tarea y su leyenda (NOR / NCR / INC) */
 .ley-est-l{margin:var(--rama-space-8) 0 0;display:flex;flex-wrap:wrap;gap:var(--rama-space-16);font-size:14px;color:var(--rama-text-default-black)}
 .ley-est{display:inline-flex;align-items:center;gap:6px}
+/* Celular: corridas y valores de control debajo de la gráfica */
+.chart-ext .zl-t:first-child{margin-top:0}
+.result .zl-t{margin:var(--rama-space-16) 0 var(--rama-space-8);font-size:14px;font-weight:700;color:var(--rama-text-default-black)}
+.zl-l,.corr-l{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;line-height:20px;color:var(--rama-text-default-black)}
+.zl-l li,.corr-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zl-l .zl-s{flex:none}.zl-n{color:var(--rama-text-muted)}
+.corr-n{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--rama-text-muted);font-size:12px;font-weight:700}
 .ley-est .sw.sq,.et-l .sw.sq{display:inline-block;width:14px;height:14px;border-radius:3px}
 .estado-tortas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:var(--rama-space-24)}
 .et{padding:var(--rama-space-16);border:var(--rama-border-width-thin) solid var(--rama-border-default);border-radius:var(--rama-radius-medium)}
@@ -2713,6 +2720,15 @@ function franjas(l, Y, xa, xb){ let s = '';
   return s; }
 /* Rótulo de cada límite a la derecha: SIGLA + valor (negrita) y nombre completo debajo, con el color de su franja.
    Si dos líneas quedan muy juntas, sólo sigla + valor (el nombre completo queda en el texto emergente). */
+/* Celular: corridas y valores de control como lista bajo la gráfica (a los lados no caben) */
+function corridaItem(sg, i, nx, r){ const a = new Date(Math.max(new Date(sg.desde + 'T00:00'), r.ini)), b = nx ? new Date(new Date(nx.desde + 'T00:00').getTime() - DAY) : r.fin;
+  return `<li><span class="corr-n">${i + 1}</span><b>${esc(sg.corrida)}</b><span class="zl-n">${fmtDia(a)} – ${fmtDia(b)}</span></li>`; }
+function leyendaZonas(sg, varias){ const l = sg.l, grupos = [];
+  const sty = {la:['var(--rama-text-muted)', '', 'var(--rama-text-muted)'], lb:['var(--rama-text-muted)', '', 'var(--rama-text-muted)'], vca:[ZLINE.error, '3 4', ZTXT.error], vcb:[ZLINE.error, '3 4', ZTXT.error], vea:[ZLINE.warning, '8 4', ZTXT.warning], veb:[ZLINE.warning, '8 4', ZTXT.warning], gca:[ZLINE.caution, '', ZTXT.caution], gcb:[ZLINE.caution, '', ZTXT.caution]};
+  LIM_COLS.forEach(([k, n, sgl]) => { const g = grupos.find(q => q.v === l[k]); g ? (g.sg.push(sgl), g.n.push(n)) : grupos.push({k, v:l[k], sg:[sgl], n:[n]}); });
+  grupos.sort((a, b) => b.v - a.v);
+  return `<p class="zl-t">Valores de control${varias ? ' · corrida ' + esc(sg.corrida) : ''}</p><ul class="zl-l">` + grupos.map(o => { const [ln, da, c] = sty[o.k];
+    return `<li><svg class="zl-s" viewBox="0 0 24 8" width="24" height="8" aria-hidden="true"><line x1="0" x2="24" y1="4" y2="4" stroke="${ln}" stroke-width="2"${da ? ` stroke-dasharray="${da}"` : ''}/></svg><b style="color:${c}">${o.sg.join(' · ')} · ${fmtNum(o.v)}</b><span class="zl-n">${o.n.join(' · ')}</span></li>`; }).join('') + '</ul>'; }
 function rotulosZona(l, Y, x, pt, ih){
   const col = {la:'var(--rama-text-muted)', lb:'var(--rama-text-muted)', vca:ZTXT.error, vcb:ZTXT.error, vea:ZTXT.warning, veb:ZTXT.warning, gca:ZTXT.caution, gcb:ZTXT.caution};
   /* Límites con el mismo valor van en un solo rótulo */
@@ -2757,10 +2773,12 @@ function grafica(g, r){
   if (S.modo === 'puntual' || (F.tipo === 'barras' && F.intercambiar)) return barrasCat(g, r);
   const sets = ids.map(id => ({id, i:ixDe(g, id), P:puntos(id, r)})).filter(s => s.P.length);
   const unidades = [...new Set(sets.map(st => TAREAS[st.id].unidad))], dual = unidades.length === 2;
-  const W = anchoSvg(), est = W < 520, H = est ? 320 : 420, pl = est ? 52 : 72, pt = 40, pb = est ? 56 : 72;
+  /* Celular (menos de 520): la gráfica usa todo el ancho; corridas y valores de control van en una lista debajo */
+  const W = anchoSvg(), est = W < 520, H = est ? 360 : 420, pl = est ? 44 : 72, pt = est ? 36 : 40, pb = est ? 44 : 72;
+  let extra = '';
   const apil = F.apiladas !== 'no' && (F.tipo === 'barras' || F.tipo === 'areas') && sets.length > 1 && unidades.length === 1;
   const zonas = S.valores && t0.cv === 'Sí' && mismosLimites(g) && !apil;
-  const pr = zonas || dual ? (est ? 112 : 170) : (est ? 16 : 40), iw = W - pl - pr, ih = H - pt - pb;
+  const pr = est ? (dual ? 48 : 12) : (zonas || dual ? 170 : 40), iw = W - pl - pr, ih = H - pt - pb;
   const segs = t0.segs.filter((x, i, a) => !a[i+1] || a[i+1].desde > iso(r.ini)).filter(x => x.desde <= iso(r.fin));
   const n = Math.max(...sets.map(s => s.P.length)), acum = Array.from({length:n}, (_, k) => sets.reduce((a, s) => a + (s.P[k]?.v || 0), 0));
   const dominio = lista => { const vs = lista.flatMap(s => s.P.flatMap(p => [p.v, p.min ?? p.v, p.max ?? p.v, p.peor.val])); const mn = Math.min(...vs), mx = Math.max(...vs), pad = (mx - mn) * .12 || Math.abs(mx) * .1 || 5;
@@ -2775,10 +2793,12 @@ function grafica(g, r){
   let s = `<rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="var(${FONDO[F.fondo]})"/>`, ticks = [];
   if (zonas){ segs.forEach((sg, i) => { const xa = X(new Date(Math.max(new Date(sg.desde + 'T00:00'), r.ini))), nx = segs[i+1], xb = nx ? X(new Date(nx.desde + 'T00:00')) : pl + iw;
       s += franjas(sg.l, Y, xa, xb);
-      if (segs.length > 1) s += (i ? `<line x1="${xa}" x2="${xa}" y1="${pt}" y2="${pt+ih}" stroke="var(--rama-text-muted)" stroke-dasharray="2 4"/>` : '') + `<g><title>Corrida ${esc(sg.corrida)}: ${TIPS.Corrida}</title><text x="${xa+6}" y="${pt+16}" font-size="14" fill="var(--rama-text-muted)" style="cursor:help">${xb - xa > (esc(sg.corrida).length + 11) * 7 ? 'Corrida: ' + esc(sg.corrida) + ' ' : ''}ⓘ</text></g>`;
-      if (!nx){ s += rotulosZona(sg.l, Y, pl + iw + 10, pt, ih); ticks = Object.values(sg.l); } }); }
+      if (segs.length > 1) s += (i ? `<line x1="${xa}" x2="${xa}" y1="${pt}" y2="${pt+ih}" stroke="var(--rama-text-muted)" stroke-dasharray="2 4"/>` : '') + `<g><title>Corrida ${esc(sg.corrida)}: ${TIPS.Corrida}</title>` + (est ? `<circle cx="${xa+14}" cy="${pt+14}" r="10" fill="var(--rama-bg-default-white)" stroke="var(--rama-text-muted)"/><text x="${xa+14}" y="${pt+18.5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--rama-text-default-black)">${i + 1}</text></g>`
+        : `<text x="${xa+6}" y="${pt+16}" font-size="14" fill="var(--rama-text-muted)" style="cursor:help">${xb - xa > (esc(sg.corrida).length + 11) * 7 ? 'Corrida: ' + esc(sg.corrida) + ' ' : ''}ⓘ</text></g>`);
+      if (est && segs.length > 1) extra += corridaItem(sg, i, nx, r);
+      if (!nx){ if (est) extra = (extra ? `<p class="zl-t">Corridas</p><ol class="corr-l">${extra}</ol>` : '') + leyendaZonas(sg, segs.length > 1); else s += rotulosZona(sg.l, Y, pl + iw + 10, pt, ih); ticks = Object.values(sg.l); } }); }
   else { const st = pasoRedondo(y0, y1); for (let v = Math.ceil(y0 / st - 1e-9) * st; v <= y1 + 1e-9; v += st) ticks.push(+v.toFixed(6)); }
-  let lastY = -99; for (const v of [...new Set(ticks)].sort((a, b) => b - a)){ const yy = Y(v); if (yy - lastY < 15) continue; lastY = yy;
+  let lastY = -99; for (const v of [...new Set(ticks)].sort((a, b) => b - a)){ const yy = Y(v); if (yy - lastY < (est ? 24 : 15)) continue; lastY = yy;
     s += `<text x="${pl-10}" y="${yy+5}" text-anchor="end" font-size="14" fill="var(--rama-text-muted)">${fmtNum(v)}${apil && F.apiladas === 'pct' ? ' %' : ''}</text>` + (zonas ? '' : `<line x1="${pl}" x2="${pl+iw}" y1="${yy}" y2="${yy}" stroke="var(--rama-border-default)"/>`); }
   if (!dual && unidades.length === 1 && !(apil && F.apiladas === 'pct')) s += `<text x="${pl-10}" y="${pt-14}" text-anchor="end" font-size="14" font-weight="700" fill="var(--rama-text-default-black)">${esc(unidades[0])}</text>`;
   if (dual){ const cd = colorDe(sets.find(st => derecha(st.id)).i);
@@ -2792,6 +2812,8 @@ function grafica(g, r){
   else for (let i = 0; i < nEt; i++){ const d = new Date(r.ini.getTime() + (r.fin - r.ini) * (i + .5) / nEt); s += `<text x="${X(d)}" y="${pt+ih+22}" text-anchor="middle" font-size="14" fill="var(--rama-text-muted)">${fmtFecha(d, r.dias)}</text>`; }
   const bw = Math.max(2, Math.min(28, iw / Math.max(1, n) * .7 / (apil ? 1 : sets.length))), Y0 = Y, w = F.borde;
   let serie = '', marcas = '';
+  /* Los valores no se montan entre sí; en celular tampoco se salen por los bordes */
+  const rotUs = [], libre = (x, y) => rotUs.some(q => Math.abs(q[0] - x) < 30 && Math.abs(q[1] - y) < 16) ? false : (rotUs.push([x, y]), true), rx = x => est ? Math.min(pl + iw - 18, Math.max(pl + 18, x)) : x;
   sets.forEach((st, si) => {
     const col = colorDe(st.i), P = st.P, t = TAREAS[st.id], Y = derecha(st.id) ? YR : Y0, base = Y(Math.max(derecha(st.id) ? r0 : y0, 0));
     const val = k => { if (!apil) return P[k].v; const prev = sets.slice(0, si).reduce((a, q) => a + (q.P[k]?.v || 0), 0), k2 = F.apiladas === 'pct' ? 100 / acum[k] : 1; return [(prev) * k2, (prev + P[k].v) * k2]; };
@@ -2806,12 +2828,12 @@ function grafica(g, r){
     if (!apil) P.forEach((p, k) => { const fuera = p.lvl !== 'ok', v = fuera ? p.peor.val : p.v, yv = Y(v), et = `${t.nombre}: ${fmtNum(v)} ${t.unidad}, ${fmtFecha(p.peor.d, 0, true)}, ${NIVEL[p.lvl].txt}`;
       if (fuera) marcas += marcador(NIVEL[p.lvl].shape, X(p.d), yv, p.lvl, p.rid, et);
       else if (F.tipo === 'lineas' && F.marcadores && iw / P.length >= 6) marcas += marcador('circle', X(p.d), yv, 'ok', p.rid, et, col);
-      if (fuera || (F.rotulo && rot.has(k))) marcas += `<text x="${X(p.d)}" y="${yv - 14}" text-anchor="middle" font-size="14" font-weight="700" fill="${fuera ? ZTXT[NIVEL[p.lvl].zone] || 'var(--rama-text-muted)' : 'var(--rama-text-default-black)'}">${fmtNum(v)}</text>`; });
+      if ((fuera || (F.rotulo && rot.has(k))) && libre(X(p.d), yv - 14)) marcas += `<text x="${rx(X(p.d))}" y="${yv - 14}" text-anchor="middle" font-size="14" font-weight="700" stroke="var(--rama-bg-default-white)" stroke-width="3" paint-order="stroke" fill="${fuera ? ZTXT[NIVEL[p.lvl].zone] || 'var(--rama-text-muted)' : 'var(--rama-text-default-black)'}">${fmtNum(v)}</text>`; });
     else if (F.rotulo) P.forEach((p, k) => { if (!rot.has(k)) return; const v = val(k); marcas += `<text x="${X(p.d)}" y="${Y(v[1]) + 16}" text-anchor="middle" font-size="12" fill="var(--rama-text-default-black)">${fmtNum(F.apiladas === 'pct' ? v[1] - v[0] : p.v)}</text>`; });
   });
   s += sombra(serie) + serie + marcas + leyendaSvg(g, pl, H - 10);
   const aviso = unidades.length > 2 ? help(`Esta gráfica tiene tareas con ${unidades.length} unidades distintas (${unidades.map(esc).join(', ')}) y comparten un solo eje. Para leerlas mejor, deja máximo dos unidades por gráfica y agrega las demás en otra gráfica.`) : '';
-  return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${g.nombre}: ${ids.map(id => TAREAS[id].nombre).join(', ')} ${r.txt}.` + (dual ? ` Eje izquierdo en ${unidades[0]}, eje derecho en ${unidades[1]}.` : ''))}">${s}</svg></div>${aviso}`;
+  return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${g.nombre}: ${ids.map(id => TAREAS[id].nombre).join(', ')} ${r.txt}.` + (dual ? ` Eje izquierdo en ${unidades[0]}, eje derecho en ${unidades[1]}.` : ''))}">${s}</svg></div>${extra ? `<div class="chart-ext">${extra}</div>` : ''}${aviso}`;
 }
 /* Barras por tarea (Puntual) o barras horizontales (Intercambiar ejes) */
 function barrasCat(g, r){
