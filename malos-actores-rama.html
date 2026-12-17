@@ -150,6 +150,62 @@ header.bar:has(> .pia-btn), .bar:has(> .pia-btn) { gap: 12px; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
+<style id="rama-barra-responsive">
+/* Barra superior (rama-topbar-legacy) y menú (rama-sidebar-legacy) adaptados al ancho de la pantalla.
+   El componente del Storybook se queda igual; aquí solo se ajusta cómo se acomoda (mismo patrón que rama-topbar nuevo:
+   en tableta se ocultan los enlaces y el nombre del usuario; en celular queda la barra mínima de Figma:
+   Menú, «Búsquedas Personalizadas» y el avatar). Sin desplazamiento lateral dentro de la barra.
+   Va con !important porque los estilos del componente Angular están encapsulados. */
+rama-topbar-legacy { overflow: visible !important; }
+rama-topbar-legacy header.bar { width: 100% !important; min-width: 0 !important; }
+rama-topbar-legacy header.bar > * { min-width: 0; }
+
+/* Tableta y escritorio angosto: sin enlaces de texto ni separador; PIA, usuario e íconos a la derecha */
+@media (max-width: 1100px) {
+  rama-topbar-legacy header.bar > nav.links, rama-topbar-legacy header.bar > .divider { display: none !important; }
+  rama-topbar-legacy header.bar > .pia-btn { margin-left: auto !important; }
+  rama-topbar-legacy header.bar:not(:has(> .pia-btn)) > .user { margin-left: auto !important; }
+}
+/* Tableta: el usuario solo con el avatar */
+@media (max-width: 900px) {
+  rama-topbar-legacy header.bar { gap: 12px !important; padding: 0 16px !important; }
+  rama-topbar-legacy header.bar > .user .meta, rama-topbar-legacy header.bar > .user .chev { display: none !important; }
+  rama-topbar-legacy header.bar > .user { padding: 0 !important; }
+}
+/* Celular: barra mínima = Menú + Búsquedas Personalizadas + avatar */
+@media (max-width: 600px) {
+  rama-topbar-legacy header.bar > .pia-btn, rama-topbar-legacy header.bar > .icons { display: none !important; }
+  rama-topbar-legacy header.bar > .user { margin-left: auto !important; }
+  rama-topbar-legacy header.bar > .searches { flex: 0 1 auto !important; min-width: 0 !important; max-width: 220px; overflow: hidden; white-space: nowrap; }
+}
+
+/* Menú en tableta y celular (el componente lo apila en una columna desde 800 px): primero el contenido del módulo activo
+   (Integridad operativa: Dashboard de gestión, Reportes…) y después la lista de módulos, para que los enlaces se vean al abrir. */
+@media (max-width: 800px) {
+  rama-sidebar-legacy .drawer > .menu { display: contents !important; }
+  rama-sidebar-legacy .drawer .head { order: 0; position: sticky !important; top: 0; z-index: 2 !important; }
+  rama-sidebar-legacy .drawer > .flyout { order: 1 !important; padding-top: 16px !important; }
+  rama-sidebar-legacy .drawer .modules { order: 2 !important; flex: none !important; border-top: 1px solid #d6d6d6; padding-top: 12px !important; }
+  rama-sidebar-legacy .drawer > .flyout::before { content: attr(aria-label); display: block; margin-bottom: 4px; font: 900 15px/28px Lato, Roboto, sans-serif; color: #02b4ee; }
+  rama-sidebar-legacy .drawer .modules::before { content: 'Módulos'; display: block; padding: 0 8px 6px; font: 700 13.5px/28px Lato, Roboto, sans-serif; color: #444; }
+}
+
+/* Dashboard de gestión (barra propia «tb-*», mismo diseño): en celular, la misma barra mínima */
+@media (max-width: 600px) {
+  .tb-ia { display: none !important; }
+  .tb-avatar-wrap { margin-left: auto !important; }
+  .tb-avatar-btn svg.chev { display: none !important; }
+}
+</style>
+<script id="rama-barra-responsive-js">
+/* Menú en tableta y celular: al elegir otro módulo, su contenido queda arriba (barra-responsive.css lo pone primero); se sube al inicio del menú para verlo. */
+document.addEventListener('click', e => {
+  const m = e.target.closest && e.target.closest('rama-sidebar-legacy .module');
+  if (!m || innerWidth > 800) return;
+  const d = m.closest('.drawer');
+  if (d) setTimeout(() => d.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+});
+</script>
 </head>
 <body>
   <app-malos></app-malos>

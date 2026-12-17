@@ -1655,6 +1655,12 @@ body.vista-tabla .filtros-scroll{display:grid;grid-template-columns:1fr 1fr;alig
 .series .s-h{margin-bottom:12px !important;margin:0;font:var(--rama-weight-semibold) 14px/20px var(--rama-font);color:var(--rama-text-muted)}
 .serie{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;align-items:start;min-width:0;padding:0 16px;border-left:var(--rama-border-width-thin) solid var(--rama-border-default);position:relative}
 .serie:first-of-type{border-left:0;padding-left:0}
+/* La raya separa columnas: el primero de cada fila no la lleva (1, 2, 3 o 4 columnas según el ancho) */
+.series-l{container-type:inline-size}
+@container (max-width:519.98px){.series-l>.serie{border-left:0;padding-left:0}}
+@container (min-width:520px) and (max-width:779.98px){.series-l>.serie:nth-child(2n+1){border-left:0;padding-left:0}}
+@container (min-width:780px) and (max-width:1039.98px){.series-l>.serie:nth-child(3n+1){border-left:0;padding-left:0}}
+@container (min-width:1040px) and (max-width:1299.98px){.series-l>.serie:nth-child(4n+1){border-left:0;padding-left:0}}
 .serie .sw{grid-row:1/4;margin-top:9px;width:24px;height:0;border-top:3px solid currentColor}
 .serie .sw.dash{border-top-style:dashed}
 .serie .sw.ln{border:0;height:4px;width:28px;margin-top:8px;display:block}
@@ -1695,7 +1701,7 @@ rama-dropdown-list.menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-ind
 .result .zl-t{margin:var(--rama-space-16) 0 var(--rama-space-8);font-size:14px;font-weight:700;color:var(--rama-text-default-black)}
 .zl-l,.corr-l{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;line-height:20px;color:var(--rama-text-default-black)}
 .zl-l li,.corr-l li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.zl-l .zl-s{flex:none}.zl-n{color:var(--rama-text-muted)}
+.zl-l .zl-s{flex:none}.zl-sq{flex:none;width:16px;height:16px;border-radius:2px;border:var(--rama-border-width-thin) solid var(--rama-border-default)}.zl-n{color:var(--rama-text-muted)}
 .corr-n{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--rama-text-muted);font-size:12px;font-weight:700}
 .ley-est .sw.sq,.et-l .sw.sq{display:inline-block;width:14px;height:14px;border-radius:3px}
 .estado-tortas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:var(--rama-space-24)}
@@ -2145,6 +2151,62 @@ header.bar:has(> .pia-btn), .bar:has(> .pia-btn) { gap: 12px; }
   function iniciar() { poner(); new MutationObserver(poner).observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+</script>
+<style id="rama-barra-responsive">
+/* Barra superior (rama-topbar-legacy) y menú (rama-sidebar-legacy) adaptados al ancho de la pantalla.
+   El componente del Storybook se queda igual; aquí solo se ajusta cómo se acomoda (mismo patrón que rama-topbar nuevo:
+   en tableta se ocultan los enlaces y el nombre del usuario; en celular queda la barra mínima de Figma:
+   Menú, «Búsquedas Personalizadas» y el avatar). Sin desplazamiento lateral dentro de la barra.
+   Va con !important porque los estilos del componente Angular están encapsulados. */
+rama-topbar-legacy { overflow: visible !important; }
+rama-topbar-legacy header.bar { width: 100% !important; min-width: 0 !important; }
+rama-topbar-legacy header.bar > * { min-width: 0; }
+
+/* Tableta y escritorio angosto: sin enlaces de texto ni separador; PIA, usuario e íconos a la derecha */
+@media (max-width: 1100px) {
+  rama-topbar-legacy header.bar > nav.links, rama-topbar-legacy header.bar > .divider { display: none !important; }
+  rama-topbar-legacy header.bar > .pia-btn { margin-left: auto !important; }
+  rama-topbar-legacy header.bar:not(:has(> .pia-btn)) > .user { margin-left: auto !important; }
+}
+/* Tableta: el usuario solo con el avatar */
+@media (max-width: 900px) {
+  rama-topbar-legacy header.bar { gap: 12px !important; padding: 0 16px !important; }
+  rama-topbar-legacy header.bar > .user .meta, rama-topbar-legacy header.bar > .user .chev { display: none !important; }
+  rama-topbar-legacy header.bar > .user { padding: 0 !important; }
+}
+/* Celular: barra mínima = Menú + Búsquedas Personalizadas + avatar */
+@media (max-width: 600px) {
+  rama-topbar-legacy header.bar > .pia-btn, rama-topbar-legacy header.bar > .icons { display: none !important; }
+  rama-topbar-legacy header.bar > .user { margin-left: auto !important; }
+  rama-topbar-legacy header.bar > .searches { flex: 0 1 auto !important; min-width: 0 !important; max-width: 220px; overflow: hidden; white-space: nowrap; }
+}
+
+/* Menú en tableta y celular (el componente lo apila en una columna desde 800 px): primero el contenido del módulo activo
+   (Integridad operativa: Dashboard de gestión, Reportes…) y después la lista de módulos, para que los enlaces se vean al abrir. */
+@media (max-width: 800px) {
+  rama-sidebar-legacy .drawer > .menu { display: contents !important; }
+  rama-sidebar-legacy .drawer .head { order: 0; position: sticky !important; top: 0; z-index: 2 !important; }
+  rama-sidebar-legacy .drawer > .flyout { order: 1 !important; padding-top: 16px !important; }
+  rama-sidebar-legacy .drawer .modules { order: 2 !important; flex: none !important; border-top: 1px solid #d6d6d6; padding-top: 12px !important; }
+  rama-sidebar-legacy .drawer > .flyout::before { content: attr(aria-label); display: block; margin-bottom: 4px; font: 900 15px/28px Lato, Roboto, sans-serif; color: #02b4ee; }
+  rama-sidebar-legacy .drawer .modules::before { content: 'Módulos'; display: block; padding: 0 8px 6px; font: 700 13.5px/28px Lato, Roboto, sans-serif; color: #444; }
+}
+
+/* Dashboard de gestión (barra propia «tb-*», mismo diseño): en celular, la misma barra mínima */
+@media (max-width: 600px) {
+  .tb-ia { display: none !important; }
+  .tb-avatar-wrap { margin-left: auto !important; }
+  .tb-avatar-btn svg.chev { display: none !important; }
+}
+</style>
+<script id="rama-barra-responsive-js">
+/* Menú en tableta y celular: al elegir otro módulo, su contenido queda arriba (barra-responsive.css lo pone primero); se sube al inicio del menú para verlo. */
+document.addEventListener('click', e => {
+  const m = e.target.closest && e.target.closest('rama-sidebar-legacy .module');
+  if (!m || innerWidth > 800) return;
+  const d = m.closest('.drawer');
+  if (d) setTimeout(() => d.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+});
 </script>
 </head>
 <body>
@@ -2698,7 +2760,12 @@ function syncControles(){ document.getElementById('fN').value = S.n; document.ge
   document.getElementById('fFecha').value = S.fecha; document.getElementById('fHora').value = S.hora; const v = document.getElementById('fValores'); v.checked = S.valores; syncCb(v);
   document.querySelectorAll('input[name="modo"]').forEach(x => { x.checked = x.value === S.modo; const c = x.closest('.circle'); c.classList.toggle('on', x.checked); c.querySelector('.inner')?.remove(); if (x.checked) c.insertAdjacentHTML('beforeend', '<span class="inner"></span>'); }); }
 
-const anchoSvg = () => Math.round(Math.min(1000, Math.max(300, (document.getElementById('resBody')?.clientWidth || 1048) - 48)));
+/* Ancho útil = contenido de la tarjeta del resultado (su relleno cambia en tableta y celular); si aún no hay tarjeta se mide una de prueba */
+const anchoSvg = () => { const rb = document.getElementById('resBody'); if (!rb || !rb.clientWidth) return 1000;
+  let c = rb.querySelector(':scope > rama-card.large'), tmp = null;
+  if (!c) { tmp = c = document.createElement('rama-card'); c.className = 'large'; c.style.visibility = 'hidden'; rb.appendChild(c); }
+  const cs = getComputedStyle(c), w = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (tmp) tmp.remove();
+  return Math.round(Math.min(1000, Math.max(300, w > 0 ? w : rb.clientWidth - 48))); };
 let RZ; window.addEventListener('resize', () => { clearTimeout(RZ); RZ = setTimeout(renderResultado, 150); });
 /* ── Gráfica (SVG con tokens Rama; Rama no tiene componente de gráficas) ── */
 const ZFILL = {success:'--rama-success-surface', caution:'--rama-caution-surface', warning:'--rama-warning-surface', error:'--rama-error-surface'};
@@ -2978,8 +3045,10 @@ function estadoSvg(g, r, tid){
   const regs = !agrupa() && ls.length <= 10 ? ls.map(l => l.d) : null;
   const ticks = regs || (nt => Array.from({length:nt}, (_, i) => new Date(r.ini.getTime() + (r.fin - r.ini) * (i + .5) / nt)))(Math.max(2, Math.min(6, Math.floor((anchoSvg() - 150) / 75)))), tlbl = d => regs ? fmtFecha(d, 0, true) : fmtFecha(d, r.dias, r.dias <= 3);
   const W = anchoSvg(), span = Math.max(1, r.fin - r.ini);
+  /* Celular: a la izquierda solo la sigla de la franja (INC, NCR, NOR); su detalle va en la lista «Franjas de operación» debajo */
+  const est = W < 520 && !sw; let leyE = '';
   let pl, pt, iw, ih, H, tpos, rpos, band;
-  if (!sw){ const rh = 232 / 3, pb = regs ? 104 : 48; pt = 24; pl = W < 520 ? 100 : W < 760 ? 130 : 184; iw = W - pl - (W < 520 ? 16 : 40); ih = rh * 3; H = pt + ih + pb;
+  if (!sw){ const rh = 232 / 3, pb = regs ? 104 : 48; pt = 24; pl = est ? 48 : W < 760 ? 130 : 184; iw = W - pl - (est ? 8 : 40); ih = rh * 3; H = pt + ih + pb;
     tpos = d => pl + (d - r.ini) / span * iw; rpos = k => pt + rh * k + rh / 2;
     band = (k, a, b) => a == null ? {x:pl, y:pt + rh * k, w:iw, h:rh} : {x:tpos(a), y:pt + rh * k, w:Math.max(8, tpos(b) - tpos(a)), h:rh}; }
   else { pt = 64; pl = W < 520 ? 96 : 150; iw = W - pl - (W < 520 ? 12 : 24); ih = Math.max(360, Math.min(560, (regs ? regs.length : 8) * 44)); H = pt + ih + 24; const cw = iw / 3, col = k => 2 - k;
@@ -2991,7 +3060,8 @@ function estadoSvg(g, r, tid){
     s += S.valores ? `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="var(${ZFILL[z]})"/>` : `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="var(--rama-border-default)"/>`;
     const t1 = FR[lvl], t2 = esc(lbl2(lvl));
     s += sw ? `<g><title>${esc(tipFr(lvl))}</title><text x="${rpos(k)}" y="${pt - 34}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">${t1}</text><text x="${rpos(k)}" y="${pt - 14}" text-anchor="middle" font-size="13" fill="${c}">${t2}</text></g>`
-      : (() => { const ps = W < 520 && t.eq ? confE(lvl).reduce((a, x, i) => (i % 2 ? a[a.length - 1].push(x) : a.push([x]), a), []).map(a => esc(a.join(' · '))) : [t2], y1 = rpos(k) - 2 - (ps.length - 1) * 7;
+      : est ? (leyE += `<li><span class="zl-sq" style="background:${S.valores ? `var(${ZFILL[z]})` : 'transparent'}" aria-hidden="true"></span><b style="color:${c}">${t1}</b><span class="zl-n">${t2}</span></li>`, `<g><title>${esc(tipFr(lvl))}</title><text x="${pl - 8}" y="${rpos(k) + 5}" text-anchor="end" font-size="14" font-weight="700" fill="${c}">${t1}</text></g>`)
+      : (() => { const ps = [t2], y1 = rpos(k) - 2 - (ps.length - 1) * 7;
         return `<g><title>${esc(tipFr(lvl))}</title><text x="${pl - 12}" y="${y1}" text-anchor="end" font-size="15" font-weight="700" fill="${c}">${t1}</text>` + (ps.length ? ps : ['—']).map((q, i) => `<text x="${pl - 12}" y="${y1 + 17 + i * 14}" text-anchor="end" font-size="13" fill="${c}">${q}</text>`).join('') + '</g>'; })(); });
   /* Línea: escalones (el estado se mantiene hasta el siguiente registro); «Suavizadas» la vuelve curva */
   const pts = P.map(q => xy(q.d, FIL[q.lvl]));
@@ -3012,7 +3082,8 @@ function estadoSvg(g, r, tid){
     cambios.forEach((o, k) => { const i = t.estados.indexOf(o.l.val), [x, y] = xy(o.ini, FIL[o.l.lvl]), tt = tipTramo(t, o), sig = cambios[k + 1], hueco = sig ? Math.abs(tpos(sig.ini) - tpos(o.ini)) : 99;
       if (F.marcadores) s += marcador(o.l.lvl === 'ok' ? 'circle' : NIVEL[o.l.lvl].shape, x, y, o.l.lvl, o.l.rid, tt, 'var(--rama-text-default-black)');
       /* La sigla de cada cambio (OP, SB, APA…), si cabe */
-      if (hueco >= (sw ? 22 : 34)) s += `<text x="${sw ? x + 14 : x + 8}" y="${sw ? y + 18 : y - 10}" text-anchor="start" font-size="12" font-weight="700" fill="${ZTXT[ZN[o.l.lvl]]}" pointer-events="none">${t.siglas[i]}</text>`; });
+      const fin8 = est && x + 34 > W; /* en celular, junto al borde derecho la sigla va a la izquierda del punto */
+      if (hueco >= (sw ? 22 : 34)) s += `<text x="${sw ? x + 14 : fin8 ? x - 8 : x + 8}" y="${sw ? y + 18 : y - 10}" text-anchor="${fin8 ? 'end' : 'start'}" font-size="12" font-weight="700" fill="${ZTXT[ZN[o.l.lvl]]}" pointer-events="none">${t.siglas[i]}</text>`; });
     s += cortos;
   } else if (F.marcadores){
     const lsP = P.map(q => q.peor), caben = (sw ? ih : iw) / lsP.length >= 6;
@@ -3022,7 +3093,7 @@ function estadoSvg(g, r, tid){
     s += sw ? `<text x="${pl - 10}" y="${p + 5}" text-anchor="end" font-size="13" fill="var(--rama-text-muted)">${tlbl(d)}</text>`
       : regs ? `<text x="${p}" y="${pt + ih + 18}" text-anchor="end" font-size="13" fill="var(--rama-text-muted)" transform="rotate(-35 ${p} ${pt + ih + 18})">${tlbl(d)}</text>`
       : `<text x="${p}" y="${H - 16}" text-anchor="middle" font-size="14" fill="var(--rama-text-muted)">${tlbl(d)}</text>`; });
-  return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.nombre + ': franjas de operación ' + r.txt)}">${s}</svg></div>`;
+  return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.nombre + ': franjas de operación ' + r.txt)}">${s}</svg></div>` + (leyE ? `<div class="chart-ext"><p class="zl-t">Franjas de operación</p><ul class="zl-l">${leyE}</ul></div>` : '');
 }
 const PIE = ['--rama-primary-fill','--rama-information-fill','--rama-pink-600','--rama-neutral-600'];
 /* La gráfica se puede dibujar como torta: dos o más tareas numéricas con lectura y la misma unidad */
